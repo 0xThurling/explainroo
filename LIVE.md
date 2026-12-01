@@ -19,6 +19,59 @@ markers. `compose3d` writes the same beats as a Three.js motion document:
 node bin/explainroo.js compose3d specs/csharp-inheritance.json --out /tmp/csharp-3d.json
 ```
 
+## Archetypes
+
+A beat's `visual.kind` selects the layout. The 2D compiler supports:
+
+| Kind | Use it for |
+|---|---|
+| `concept` | one idea or object with optional detail |
+| `flow` | a linear pipeline with arrows |
+| `compare` | two sides with shared criteria |
+| `code` | source with highlighted lines |
+| `trace` | source plus a live variable panel |
+| `memory` | objects, fields, references, slots |
+| `graph` | arbitrary nodes and edges |
+| `timeline` | ordered messages between actors |
+| `state-machine` | states and transitions |
+| `tree` | containment, B-trees, ASTs, hierarchies |
+| `transform` | basis vectors and 2D transforms |
+| `before-after` | one subject in two states |
+| `line-chart` | trends over an axis |
+| `bars` | magnitudes with a shared scale |
+| `number` | one large value and its context |
+| `table` | many cases and shared attributes |
+| `math` | native TeX |
+| `definition` | a term, meaning, and example |
+| `annotated` | a subject with leader lines and notes |
+| `takeaways` | a recap list |
+| `check` | a question, then a revealed answer |
+
+Top-level `audience`, `prerequisites`, `misconceptions`, `sources`, and `check`
+make the explanation explicit rather than a chain of assertions. `compose`
+prints warnings from `lintSpec` when the teaching context is incomplete.
+
+### 3D scene kinds
+
+Set `scene.kind` in the spec to choose a full-scene 3D archetype:
+
+| Kind | What it renders |
+|---|---|
+| `projection` | pinhole, image plane, object, ray fan, depth |
+| `transform` | basis group, rotating vector, component guides, matrix panel |
+| `vectors` | several arrows, optional sum, optional formula |
+| `field` | sampled height field, gradient arrow, descent path |
+| `orbit` | sun, orbiting planet, orbit ring, angular formula |
+| `structure` | stacked layers that explode apart |
+| `frustum` | eye, near/far planes, frustum edges, depth measures |
+| `points` | a colored point cloud sampled from a surface |
+| `cross-section` | a solid revealed as a stack of slices |
+
+Beats without a full-scene kind fall back to the generic 3D adapter. The
+2D-first kinds (`memory`, `trace`, `graph`, `timeline`, `state-machine`, `tree`,
+`before-after`, `line-chart`, `number`, `table`, `definition`, `annotated`) get a
+readable screen panel instead of invented geometry.
+
 ## Run a project
 
 ```bash
@@ -70,8 +123,16 @@ renders an MP4.
 `examples/csharp-inheritance` is a generated C# explainer with code,
 `virtual`/`override`, abstract members, polymorphism, and a worked recap.
 
+`examples/b-tree-index` is a 2D explainer that combines `definition`, `tree`,
+`memory`, `table`, `trace`, `timeline`, `number`, `check`, and `takeaways` to
+show how one indexed lookup stays shallow.
+
 `examples/perspective-3d` is a generated 3D pinhole/projection explainer with
 screen-space labels, camera focus, a ray fan, and a depth measurement.
+
+`examples/rotation-3d` is a generated 3D transform explainer: a basis group
+rotates a vector about y, component guides appear, the matrix is written in a
+screen panel, and a check question reveals what stays invariant.
 
 `examples/https-password` is a generated HTTPS explainer with persistent
 browser/server entities, certificate identity, session keys, ciphertext, and

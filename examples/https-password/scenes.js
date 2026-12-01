@@ -114,7 +114,7 @@ export default {
     s.camera([]);
     // HTTPS protects the wire, not the server from you.
     s.text("What HTTPS does and does not do", { x: s.cx, y: s.safe.top + 60, size: 50, align: 'center', at: -1 });
-    s.list(["It encrypts the request on the network.","It verifies the server's identity.","It detects changes in transit.","The server still sees the password.","A padlock is not a trust rating."], { x: s.safe.left + s.safe.w * 0.12, y: s.safe.top + s.safe.h * 0.28, size: 38, width: s.safe.w * 0.76, bullet: 'check', bulletColor: 'green', stagger: 0.25, at: 0.4 });
+    s.list(["It encrypts the request on the network.","It verifies the server's identity.","It detects changes in transit.","The server still sees the password.","A padlock is not a trust rating."], { x: s.safe.left + s.safe.w * 0.12, y: s.safe.top + s.safe.h * 0.28, size: 38, width: s.safe.w * 0.76, bullet: 'check', bulletColor: 'green', stagger: 1.2, at: 0.4 });
     s.note("What does the certificate prove? Identity, not honesty.", { x: s.cx, y: s.safe.top + s.safe.h * 0.82, size: 28, at: "#summary-focus" });
   },
 };

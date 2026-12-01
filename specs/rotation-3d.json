@@ -1,0 +1,67 @@
+{
+  "title": "How a rotation matrix transforms a vector",
+  "summary": "A rotation matrix is a change of basis you can watch: the axes turn, and every vector turns with them.",
+  "engine": "3d",
+  "audience": "a developer who has seen matrix notation but not used it in 3D",
+  "prerequisites": ["vectors as arrows", "the idea of a basis"],
+  "misconceptions": [
+    "a rotation matrix moves the points but not the axes",
+    "the vector changes length when it rotates"
+  ],
+  "sources": ["three.js Matrix4.makeRotationY", "Any introductory linear algebra text on orthogonal matrices"],
+  "check": "If a matrix only rotates, what stays the same?",
+  "scene": {
+    "kind": "transform",
+    "angle": 60,
+    "length": 2.4,
+    "caption": "Rotation preserves length; only the direction changes."
+  },
+  "beats": [
+    {
+      "id": "setup",
+      "claim": "A rotation matrix is a change of basis.",
+      "narration": "A rotation matrix is easier to read as a change of basis than as nine numbers on a page.",
+      "visual": { "kind": "transform" }
+    },
+    {
+      "id": "basis",
+      "claim": "Start with the ground-plane axes and a vector along x.",
+      "narration": "Start on the ground plane with the x and z axes, and a vector v lying along x.",
+      "visual": { "kind": "transform" }
+    },
+    {
+      "id": "apply",
+      "claim": "Rotating the basis rotates every vector with it.",
+      "narration": "A rotation of sixty degrees about y turns the whole basis, and every vector turns with it.",
+      "visual": { "kind": "transform" }
+    },
+    {
+      "id": "result",
+      "claim": "The tip moves to new x and z components.",
+      "narration": "The tip lands near x equals one point one and z equals minus one point nine. The guides show those new components.",
+      "visual": { "kind": "transform" }
+    },
+    {
+      "id": "formula",
+      "claim": "The matrix is cosines and sines acting on x and z.",
+      "narration": "Written out, the matrix is just cosines and sines acting on x and z.",
+      "visual": { "kind": "transform" }
+    },
+    {
+      "id": "check",
+      "claim": "A quick check.",
+      "narration": "Before the recap, if the matrix only rotates, what stays the same?",
+      "visual": {
+        "kind": "check",
+        "question": "If the matrix only rotates, what stays the same?",
+        "answer": "The length of the vector. Only its direction changes."
+      }
+    },
+    {
+      "id": "recap",
+      "claim": "Rotation changes direction, not size.",
+      "narration": "A rotation preserves length and handedness. It changes direction, not size.",
+      "visual": { "kind": "transform" }
+    }
+  ]
+}

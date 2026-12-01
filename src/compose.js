@@ -4,7 +4,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
-const KINDS = new Set(['concept', 'flow', 'compare', 'code', 'bars', 'math', 'takeaways', 'check']);
+const KINDS = new Set(['concept', 'flow', 'compare', 'code', 'bars', 'math', 'takeaways', 'check', 'memory', 'trace', 'graph', 'timeline', 'state-machine', 'tree', 'transform', 'before-after', 'line-chart', 'number', 'table', 'definition', 'annotated']);
 const COLORS = new Set(['blue', 'green', 'yellow', 'pink', 'purple', 'accent', 'muted', 'ink']);
 
 function slug(value) {
@@ -41,6 +41,16 @@ function markerAfterFirstSentence(text, id) {
   const clean = String(text).replace(/\s+/g, ' ').trim();
   const match = clean.match(/^(.+?[.!?])(\s+)(.+)$/);
   if (match) return `${match[1]} [#${id}-focus] ${match[3]}`;
+  // A single sentence has no later sentence to sit before, so the cue lands
+  // mid-sentence instead of at the very end, where reveals would run past the
+  // scene. Prefer a clause boundary if there is one.
+  const clause = clean.match(/^(.+?[,;:])(\s+)(.+)$/);
+  if (clause) return `${clause[1]} [#${id}-focus] ${clause[3]}`;
+  const words = clean.split(' ');
+  if (words.length > 8) {
+    const at = Math.ceil(words.length * 0.55);
+    return `${words.slice(0, at).join(' ')} [#${id}-focus] ${words.slice(at).join(' ')}`;
+  }
   return `${clean} [#${id}-focus]`;
 }
 
@@ -155,8 +165,258 @@ function checkScene(beat, focusAt) {
 function takeawaysScene(beat, focusAt) {
   const visual = beat.visual;
   let code = `    s.text(${js(visual.title ?? beat.claim)}, { x: s.cx, y: s.safe.top + 60, size: 50, align: 'center', at: -1 });\n`;
-  code += `    s.list(${js(visual.items ?? [])}, { x: s.safe.left + s.safe.w * 0.12, y: s.safe.top + s.safe.h * 0.28, size: 38, width: s.safe.w * 0.76, bullet: 'check', bulletColor: 'green', stagger: 0.25, at: 0.4 });\n`;
+  code += `    s.list(${js(visual.items ?? [])}, { x: s.safe.left + s.safe.w * 0.12, y: s.safe.top + s.safe.h * 0.28, size: 38, width: s.safe.w * 0.76, bullet: 'check', bulletColor: 'green', stagger: 1.2, at: 0.4 });\n`;
   if (visual.caption) code += `    s.note(${js(visual.caption)}, { x: s.cx, y: s.safe.top + s.safe.h * 0.82, size: 28, at: ${js(focusAt)} });\n`;
+  return code;
+}
+
+
+function memoryScene(beat, focusAt) {
+  const v = beat.visual;
+  const objects = (v.objects ?? []).slice(0, 4);
+  const n = Math.max(1, objects.length);
+  // Size each object from the safe width so wide slots never overlap; the gap
+  // gives an arrow's label somewhere to sit between two objects.
+  const gap = 96;
+  const slot = `Math.min(340, (w - ${gap} * ${n - 1}) / ${n})`;
+  const step = `(${slot} + ${gap})`;
+  const xs = Array.from({length: n}, (_, i) => `s.cx + (${i} - ${(n - 1) / 2}) * ${step}`);
+  let code = `    const {top, w, h} = s.safe;\n`;
+  code += `    s.text(${js(v.title ?? beat.claim)}, { x: s.cx, y: top + 44, size: 34, color: 'muted', align: 'center', at: -1 });\n`;
+  objects.forEach((object, i) => {
+    const at = i === 0 ? -1 : i * 0.12;
+    code += `    s.box(${js(object.label ?? object.id)}, { id: ${js(object.id)}, x: ${xs[i]}, y: top + h * 0.33, w: ${slot}, h: 88, size: 34, color: ${js(color(object.color, 'blue'))}, at: ${at} });\n`;
+    (object.fields ?? []).forEach((field, f) => {
+      const text = typeof field === 'string' ? field : `${field.name}: ${field.value}`;
+      code += `    s.text(${js(text)}, { x: ${xs[i]}, y: top + h * 0.33 + 80 + ${f} * 36, size: 24, color: 'ink', align: 'center', at: ${i === 0 ? -1 : at + 0.12} });\n`;
+    });
+  });
+  for (const ref of v.references ?? []) {
+    code += `    s.arrow(${js(ref.from)}, ${js(ref.to)}, { at: ${js(focusAt)}, label: ${js(ref.label ?? '')}, labelSize: 24, labelSide: 'above', color: 'muted' });\n`;
+  }
+  if (v.caption) code += `    s.note(${js(v.caption)}, { x: s.cx, y: top + h * 0.84, size: 28, at: ${js(focusAt)} });\n`;
+  return code;
+}
+
+function traceScene(beat, focusAt) {
+  const v = beat.visual;
+  let code = `    const {top, w, h} = s.safe;\n`;
+  code += `    s.text(${js(v.title ?? beat.claim)}, { x: s.cx, y: top + 44, size: 34, color: 'muted', align: 'center', at: -1 });\n`;
+  code += `    s.code(${js(v.code ?? '')}, { lang: ${js(v.language ?? 'js')}, title: ${js(v.file ?? 'trace.js')}, x: s.cx - w * 0.16, y: top + h * 0.52, w: Math.min(1000, w * 0.56), size: ${v.size ?? 26}, lineNumbers: true, highlight: ${JSON.stringify(v.highlight ?? [])}, at: 0 });\n`;
+  const vars = (v.variables ?? []).map(item => `${item.name} = ${item.value}`);
+  if (vars.length) {
+    code += `    s.box('state', { x: s.cx + w * 0.3, y: top + h * 0.38, w: Math.min(420, w * 0.25), h: 100, size: 30, color: 'green', at: 0.2 });\n`;
+    code += `    s.list(${js(vars)}, { x: s.cx + w * 0.2, y: top + h * 0.5, size: 26, width: w * 0.22, bullet: 'dash', at: ${js(focusAt)} });\n`;
+  }
+  if (v.caption) code += `    s.note(${js(v.caption)}, { x: s.cx, y: top + h * 0.88, size: 28, at: ${js(focusAt)} });\n`;
+  return code;
+}
+
+function graphScene(beat, focusAt) {
+  const v = beat.visual;
+  const nodes = (v.nodes ?? []).slice(0, 8);
+  const n = nodes.length;
+  const r = 280;
+  let code = `    const {top, w, h} = s.safe;\n`;
+  code += `    s.text(${js(v.title ?? beat.claim)}, { x: s.cx, y: top + 44, size: 34, color: 'muted', align: 'center', at: -1 });\n`;
+  nodes.forEach((node, i) => {
+    const angle = -Math.PI / 2 + (Math.PI * 2 * i) / Math.max(1, n);
+    const x = node.x ?? `s.cx + Math.cos(${angle}) * ${r}`;
+    const y = node.y ?? `s.cy + Math.sin(${angle}) * ${r * 0.72}`;
+    code += `    s.box(${js(node.label ?? node.id)}, { id: ${js(node.id)}, x: ${x}, y: ${y}, w: 230, h: 82, size: 28, color: ${js(color(node.color, 'blue'))}, at: ${i * 0.08} });\n`;
+  });
+  for (const edge of v.edges ?? []) {
+    code += `    s.arrow(${js(edge.from)}, ${js(edge.to)}, { at: ${js(focusAt)}, label: ${js(edge.label ?? '')}, labelSize: 22, color: 'muted', bend: ${edge.bend ?? 0.12}, width: 3 });\n`;
+  }
+  if (v.caption) code += `    s.note(${js(v.caption)}, { x: s.cx, y: top + h * 0.9, size: 28, at: ${js(focusAt)} });\n`;
+  return code;
+}
+
+function timelineScene(beat, focusAt) {
+  const v = beat.visual;
+  const actors = (v.actors ?? []).slice(0, 4);
+  const n = actors.length;
+  const xs = n ? Array.from({length: n}, (_, i) => `s.cx + (${i} - ${(n - 1) / 2}) * (s.safe.w * 0.7 / ${Math.max(1, n)})`) : [];
+  let code = `    const {top, w, h} = s.safe;\n`;
+  code += `    s.text(${js(v.title ?? beat.claim)}, { x: s.cx, y: top + 44, size: 34, color: 'muted', align: 'center', at: -1 });\n`;
+  actors.forEach((actor, i) => {
+    code += `    s.box(${js(actor.label ?? actor.id)}, { id: ${js(actor.id)}, x: ${xs[i]}, y: top + h * 0.2, w: 220, h: 72, size: 26, color: ${js(color(actor.color, 'blue'))}, at: ${i * 0.08} });\n`;
+    code += `    s.line([[${xs[i]}, top + h * 0.2 + 40], [${xs[i]}, top + h * 0.84]], { color: 'muted', width: 2, at: -1 });\n`;
+  });
+  (v.messages ?? []).forEach((message, i) => {
+    const from = actors.findIndex(actor => actor.id === message.from);
+    const to = actors.findIndex(actor => actor.id === message.to);
+    const y = `top + h * 0.36 + ${i} * Math.min(64, (h * 0.42) / ${Math.max(1, (v.messages ?? []).length)})`;
+    code += `    s.arrow([${xs[from] ?? 's.cx'}, ${y}], [${xs[to] ?? 's.cx'}, ${y}], { at: ${js(focusAt)}, label: ${js(message.label ?? '')}, labelSize: 26, color: 'accent', width: 3, head: 'end' });\n`;
+  });
+  return code;
+}
+
+function stateMachineScene(beat, focusAt) {
+  const v = beat.visual;
+  const nodes = (v.states ?? []).slice(0, 6);
+  const n = nodes.length;
+  const r = 280;
+  let code = `    const {top, h} = s.safe;\n`;
+  code += `    s.text(${js(v.title ?? beat.claim)}, { x: s.cx, y: top + 44, size: 34, color: 'muted', align: 'center', at: -1 });\n`;
+  nodes.forEach((node, i) => {
+    const angle = -Math.PI / 2 + (Math.PI * 2 * i) / Math.max(1, n);
+    code += `    s.circle({ id: ${js(node.id)}, x: s.cx + Math.cos(${angle}) * ${r}, y: s.cy + Math.sin(${angle}) * ${r * 0.7}, r: 88, label: ${js(node.label ?? node.id)}, size: 30, color: ${js(color(node.color, 'blue'))}, at: ${i * 0.1} });\n`;
+  });
+  for (const edge of v.transitions ?? []) {
+    code += `    s.arrow(${js(edge.from)}, ${js(edge.to)}, { at: ${js(focusAt)}, label: ${js(edge.label ?? '')}, labelSize: 26, color: 'muted', bend: 0.3 });\n`;
+  }
+  return code;
+}
+
+function treeScene(beat, focusAt) {
+  const v = beat.visual;
+  const root = v.root ?? v.nodes?.[0];
+  if (!root) return concept({title: beat.claim, nodes: [{id: 'root', label: beat.claim}]}, beat, beat.id, focusAt, new Set());
+  let leaf = 0;
+  let code = `    const {top, w, h} = s.safe;\n`;
+  code += `    s.text(${js(v.title ?? beat.claim)}, { x: s.cx, y: top + 44, size: 34, color: 'muted', align: 'center', at: -1 });\n`;
+  const walkTree = (node, depth) => {
+    const children = node.children ?? [];
+    let x;
+    if (!children.length) x = leaf++;
+    else {
+      const xs = children.map(child => walkTree(child, depth + 1));
+      x = (xs[0] + xs[xs.length - 1]) / 2;
+    }
+    node.__x = x;
+    node.__depth = depth;
+    return x;
+  };
+  walkTree(root, 0);
+  const leaves = Math.max(1, leaf);
+  const path = new Set(v.path ?? []);
+  const walkDraw = node => {
+    const x = `s.cx + (${node.__x} - ${(leaves - 1) / 2}) * Math.min(220, w * 0.7 / ${leaves})`;
+    const y = `top + h * 0.22 + ${node.__depth} * Math.min(140, h * 0.2)`;
+    const onPath = path.has(node.id);
+    const nodeColor = onPath ? color(v.pathColor, 'accent') : color(node.color, 'blue');
+    code += `    s.box(${js(node.label ?? node.id)}, { id: ${js(node.id)}, x: ${x}, y: ${y}, w: 210, h: 74, size: 26, color: ${js(nodeColor)}, at: ${node.__depth * 0.18} });\n`;
+    // Draw the whole subtree first: an arrow may only refer to an id that has
+    // already been drawn.
+    (node.children ?? []).forEach(child => walkDraw(child));
+    (node.children ?? []).forEach(child => {
+      const accent = onPath && path.has(child.id);
+      code += `    s.arrow(${js(node.id)}, ${js(child.id)}, { at: ${js(focusAt)}, color: ${js(accent ? color(v.pathColor, 'accent') : 'muted')}, width: ${accent ? 5 : 3} });\n`;
+    });
+  };
+  walkDraw(root);
+  if (v.caption) code += `    s.note(${js(v.caption)}, { x: s.cx, y: top + h * 0.9, size: 28, at: ${js(focusAt)} });\n`;
+  return code;
+}
+
+function transformScene(beat, focusAt) {
+  const v = beat.visual;
+  let code = `    const {left, top, w, h} = s.safe;\n`;
+  code += `    s.text(${js(v.title ?? beat.claim)}, { x: s.cx, y: top + 44, size: 34, color: 'muted', align: 'center', at: -1 });\n`;
+  const ox = 's.cx - w * 0.03';
+  const oy = 'top + h * 0.55';
+  code += `    s.line([[${ox} - 300, ${oy}], [${ox} + 300, ${oy}]], { color: 'muted', width: 2, at: -1 });\n`;
+  code += `    s.line([[${ox}, ${oy} - 210], [${ox}, ${oy} + 210]], { color: 'muted', width: 2, at: -1 });\n`;
+  (v.vectors ?? []).forEach((vector, i) => {
+    code += `    s.arrow([${ox}, ${oy}], [${ox} + ${vector.x} * 100, ${oy} - ${vector.y} * 100], { at: ${i * 0.12}, label: ${js(vector.label ?? '')}, labelSize: 24, color: ${js(color(vector.color, i === 0 ? 'blue' : 'green'))}, width: 5 });\n`;
+  });
+  if (v.caption) code += `    s.note(${js(v.caption)}, { x: s.cx, y: top + h * 0.88, size: 28, at: ${js(focusAt)} });\n`;
+  return code;
+}
+
+function beforeAfterScene(beat, focusAt) {
+  const v = beat.visual;
+  let code = `    const {left, top, w, h} = s.safe;\n`;
+  code += `    s.text(${js(v.title ?? beat.claim)}, { x: s.cx, y: top + 44, size: 34, color: 'muted', align: 'center', at: -1 });\n`;
+  code += `    s.box(${js(v.before?.title ?? 'Before')}, { x: left + w * 0.24, y: top + h * 0.4, w: Math.min(600, w * 0.36), h: 160, size: 38, color: 'blue', at: 0 });\n`;
+  code += `    s.box(${js(v.after?.title ?? 'After')}, { x: left + w * 0.76, y: top + h * 0.4, w: Math.min(600, w * 0.36), h: 160, size: 38, color: 'green', at: 0.15 });\n`;
+  code += `    s.arrow([left + w * 0.42, top + h * 0.4], [left + w * 0.58, top + h * 0.4], { at: ${js(focusAt)}, label: ${js(v.label ?? 'change')}, color: 'accent', width: 4 });\n`;
+  if (v.before?.points?.length) code += `    s.list(${js(v.before.points)}, { x: left + w * 0.08, y: top + h * 0.58, size: 30, width: w * 0.32, bullet: 'dash', at: ${js(focusAt)} });\n`;
+  if (v.after?.points?.length) code += `    s.list(${js(v.after.points)}, { x: left + w * 0.6, y: top + h * 0.58, size: 30, width: w * 0.32, bullet: 'check', at: ${js(focusAt)} });\n`;
+  return code;
+}
+
+function lineChartScene(beat, focusAt) {
+  const v = beat.visual;
+  let code = `    const {top, h} = s.safe;\n`;
+  code += `    s.text(${js(v.title ?? beat.claim)}, { x: s.cx, y: top + 44, size: 34, color: 'muted', align: 'center', at: -1 });\n`;
+  code += `    s.lineChart(${js(v.series ?? v.values ?? [])}, { x: s.cx, y: top + h * 0.56, w: s.safe.w * 0.7, h: h * 0.48, labels: ${js(v.labels ?? [])}, at: 0.2, ...${js(v.options ?? {})} });\n`;
+  if (v.caption) code += `    s.note(${js(v.caption)}, { x: s.cx, y: top + h * 0.9, size: 28, at: ${js(focusAt)} });\n`;
+  return code;
+}
+
+function numberScene(beat, focusAt) {
+  const v = beat.visual;
+  let code = `    const {top, h} = s.safe;\n`;
+  code += `    s.text(${js(v.title ?? beat.claim)}, { x: s.cx, y: top + 60, size: 34, color: 'muted', align: 'center', at: -1 });\n`;
+  code += `    s.number(${js(v.value ?? 0)}, { x: s.cx, y: top + h * 0.48, size: ${v.size ?? 110}, prefix: ${js(v.prefix ?? '')}, suffix: ${js(v.suffix ?? '')}, at: 0.2 });\n`;
+  if (v.caption) code += `    s.note(${js(v.caption)}, { x: s.cx, y: top + h * 0.8, size: 30, at: ${js(focusAt)} });\n`;
+  return code;
+}
+
+function tableScene(beat, focusAt) {
+  const v = beat.visual;
+  const columns = v.columns ?? [];
+  const rows = v.rows ?? [];
+  const cells = `s.grid(${columns.length}, ${rows.length + 1}, { x: s.cx, y: s.safe.top + s.safe.h * 0.52, w: s.safe.w * 0.78, h: s.safe.h * 0.56 })`;
+  let code = `    const {top, h} = s.safe;\n`;
+  code += `    s.text(${js(v.title ?? beat.claim)}, { x: s.cx, y: top + 44, size: 34, color: 'muted', align: 'center', at: -1 });\n`;
+  code += `    const cells = ${cells};\n`;
+  const first = 0;
+  const last = Math.max(0, columns.length - 1);
+  const rule = index => `[[cells[${first}].x - cells[${first}].w / 2, cells[${index}].y + cells[${index}].h / 2], [cells[${last}].x + cells[${last}].w / 2, cells[${index}].y + cells[${index}].h / 2]]`;
+  if (columns.length) {
+    code += `    s.line(${rule(0)}, { color: 'muted', width: 3, at: 0.05 });\n`;
+    for (let r = 0; r < rows.length - 1; r++) {
+      code += `    s.line(${rule((r + 1) * columns.length)}, { color: 'muted', width: 2, at: 0.15 + ${r} * 0.1 });\n`;
+    }
+  }
+  columns.forEach((column, c) => {
+    code += `    s.text(${js(String(column))}, { x: cells[${c}].x, y: cells[${c}].y, size: 28, align: 'center', bold: true, at: 0.1 });\n`;
+  });
+  rows.forEach((row, r) => {
+    row.forEach((value, c) => {
+      const index = (r + 1) * columns.length + c;
+      const color = v.highlight?.includes(r) ? 'accent' : 'ink';
+      code += `    s.text(${js(String(value))}, { x: cells[${index}].x, y: cells[${index}].y, size: 26, align: 'center', color: ${js(color)}, at: 0.2 + ${r} * 0.35 });\n`;
+    });
+  });
+  if (v.caption) code += `    s.note(${js(v.caption)}, { x: s.cx, y: top + h * 0.9, size: 28, at: ${js(focusAt)} });\n`;
+  return code;
+}
+
+function definitionScene(beat, focusAt) {
+  const v = beat.visual;
+  let code = `    const {top, h} = s.safe;\n`;
+  code += `    s.text(${js(v.term ?? v.title ?? beat.claim)}, { x: s.cx, y: top + h * 0.34, size: 64, align: 'center', at: -1 });\n`;
+  code += `    s.line([[s.cx - 150, top + h * 0.42], [s.cx + 150, top + h * 0.42]], { color: 'accent', width: 4, at: 0.1 });\n`;
+  code += `    s.text(${js(v.meaning ?? '')}, { x: s.cx, y: top + h * 0.5, size: 38, align: 'center', at: 0.2 });\n`;
+  if (v.example) code += `    s.note(${js(v.example)}, { x: s.cx, y: top + h * 0.72, size: 30, at: ${js(focusAt)} });\n`;
+  return code;
+}
+
+function annotatedScene(beat, focusAt) {
+  const v = beat.visual;
+  let code = `    const {left, top, w, h} = s.safe;\n`;
+  code += `    s.text(${js(v.title ?? beat.claim)}, { x: s.cx, y: top + 44, size: 34, color: 'muted', align: 'center', at: -1 });\n`;
+  const notes = v.notes ?? [];
+  const centerY = `top + h * 0.52`;
+  const subjectW = `Math.min(760, w * 0.42)`;
+  if (v.image) {
+    code += `    s.image(${js(v.image)}, { x: s.cx, y: ${centerY}, w: Math.min(1000, w * 0.62), frame: 'card', at: 0 });\n`;
+  } else {
+    code += `    s.box(${js(v.subject ?? beat.claim)}, { id: 'subject', x: s.cx, y: ${centerY}, w: ${subjectW}, h: 180, size: 40, color: 'blue', at: 0 });\n`;
+  }
+  notes.forEach((note, i) => {
+    const side = note.side ?? (i % 2 ? 'right' : 'left');
+    const x = side === 'left' ? `left + w * 0.25` : `left + w * 0.75`;
+    const align = side === 'left' ? 'right' : 'left';
+    const edge = side === 'left' ? `s.cx - ${subjectW} / 2` : `s.cx + ${subjectW} / 2`;
+    const y = `${centerY} + (${i} - ${(notes.length - 1) / 2}) * 64`;
+    code += `    s.line([[${edge}, ${y}], [${x}, ${y}]], { color: 'muted', width: 2, at: ${js(focusAt)} });\n`;
+    code += `    s.note(${js(note.text)}, { x: ${x}, y: ${y}, size: 26, align: '${align}', at: ${js(focusAt)} });\n`;
+  });
   return code;
 }
 
@@ -200,6 +460,19 @@ export function compose(spec) {
     else if (visual.kind === 'math') body += mathScene(beat, focusAt);
     else if (visual.kind === 'takeaways') body += takeawaysScene(beat, focusAt);
     else if (visual.kind === 'check') body += checkScene(beat, focusAt);
+    else if (visual.kind === 'memory') body += memoryScene(beat, focusAt);
+    else if (visual.kind === 'trace') body += traceScene(beat, focusAt);
+    else if (visual.kind === 'graph') body += graphScene(beat, focusAt);
+    else if (visual.kind === 'timeline') body += timelineScene(beat, focusAt);
+    else if (visual.kind === 'state-machine') body += stateMachineScene(beat, focusAt);
+    else if (visual.kind === 'tree') body += treeScene(beat, focusAt);
+    else if (visual.kind === 'transform') body += transformScene(beat, focusAt);
+    else if (visual.kind === 'before-after') body += beforeAfterScene(beat, focusAt);
+    else if (visual.kind === 'line-chart') body += lineChartScene(beat, focusAt);
+    else if (visual.kind === 'number') body += numberScene(beat, focusAt);
+    else if (visual.kind === 'table') body += tableScene(beat, focusAt);
+    else if (visual.kind === 'definition') body += definitionScene(beat, focusAt);
+    else if (visual.kind === 'annotated') body += annotatedScene(beat, focusAt);
     body += `  },`;
     scenes.push(body);
     const currentIds = visual.visible ?? (visual.nodes ?? []).map(node => node.id ?? node);

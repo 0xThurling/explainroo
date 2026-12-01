@@ -1,6 +1,13 @@
-// Compile the same semantic beats into a motion document for the Three.js
-// runtime. This is the 3D adapter; it intentionally favors few objects, labels,
-// and a fitted camera over a full hand-authored 3D scene.
+// Compile semantic beats into a motion document for the Three.js runtime.
+//
+// Two layers:
+//   1. Full-scene 3D archetypes (projection, transform, vectors, field, orbit,
+//      structure, frustum, points, cross-section) chosen by spec.scene.kind.
+//   2. A generic per-beat adapter for concept/flow/compare/code/math and a
+//      screen-panel fallback for the 2D-first kinds (memory, trace, graph, ...).
+//
+// The 3D adapter intentionally favors few objects, screen-space labels, and a
+// fitted camera over a hand-authored scene.
 import fs from 'node:fs';
 import path from 'node:path';
 
@@ -17,9 +24,75 @@ const COLORS = {
 
 const color = (name, fallback = 'blue') => COLORS[name] ?? COLORS[fallback] ?? '#6e9bff';
 const ident = value => String(value).replace(/[^A-Za-z0-9_]/g, '_').replace(/^[0-9]/, '_$&') || 'beat';
+const DEG = Math.PI / 180;
+
+// Kinds that read better as a screen panel than as invented 3D geometry.
+const PANEL_KINDS = new Set([
+  'memory', 'trace', 'graph', 'timeline', 'state-machine', 'tree',
+  'before-after', 'line-chart', 'number', 'table', 'definition', 'annotated',
+]);
+
+function narrationCues(spec) {
+  return spec.beats.map(beat => ({ id: ident(beat.id), text: beat.narration }));
+}
+
+// Pick a cue by preferred id, else by position. Keeps the archetype readable
+// without forcing every spec to repeat its cue names.
+function anchorer(spec) {
+  const ids = spec.beats.map((beat, i) => ident(beat.id ?? `beat_${i + 1}`));
+  const find = name => {
+    const i = ids.indexOf(ident(name));
+    return i >= 0 ? ids[i] : null;
+  };
+  return (name, offset = 0, fallback = 0) => {
+    const id = (name && find(name)) || ids[Math.min(fallback, ids.length - 1)];
+    return offset ? { cue: id, offset } : { cue: id };
+  };
+}
+
+function baseDoc(spec, camera) {
+  return {
+    version: 1,
+    background: '#12151c',
+    shadows: false,
+    camera,
+    grid: { size: 16, divisions: 16, color: '#242b38' },
+    narration: narrationCues(spec),
+    objects: [],
+    relations: [],
+    actions: [],
+  };
+}
+
+function reveal(doc, target, at, { from = 0, to = 1, duration = 0.55, property = 'opacity' } = {}) {
+  doc.actions.push({ target, property, at, duration, from, to });
+}
+
+function label(doc, target, text, at, { offset = [0, 0.9, 0], mode = 'screen', screenOffset, color: c = '#f3f4f6', size = 18 } = {}) {
+  const relation = { kind: 'label', target, text, mode, color: c, size, revealAt: at };
+  if (offset) relation.offset = offset;
+  if (screenOffset) relation.screenOffset = screenOffset;
+  doc.relations.push(relation);
+}
+
+function circlePoints(radius, n = 64, y = 0) {
+  return Array.from({ length: n + 1 }, (_, i) => {
+    const a = (Math.PI * 2 * i) / n;
+    return [Math.cos(a) * radius, y, Math.sin(a) * radius];
+  });
+}
+
+function mixHex(a, b, t) {
+  const pa = [1, 3, 5].map(i => parseInt(a.slice(i, i + 2), 16));
+  const pb = [1, 3, 5].map(i => parseInt(b.slice(i, i + 2), 16));
+  const p = pa.map((v, i) => Math.round(v + (pb[i] - v) * Math.max(0, Math.min(1, t))));
+  return `#${p.map(v => v.toString(16).padStart(2, '0')).join('')}`;
+}
+
+// ---------------------------------------------------------------- projection
 
 function projectionDocument(spec) {
-  const cues = spec.beats.map(beat => ({ id: ident(beat.id), text: beat.narration }));
+  const cues = narrationCues(spec);
   const cue = id => ({ cue: id });
   const doc = {
     version: 1,
@@ -61,9 +134,442 @@ function projectionDocument(spec) {
   return doc;
 }
 
-export function compose3d(spec) {
-  if (!Array.isArray(spec.beats) || !spec.beats.length) throw new Error('compose3d: beats must be a non-empty array');
-  if (spec.scene?.kind === 'projection') return projectionDocument(spec);
+// ----------------------------------------------------------------- transform
+
+function transformDocument(spec) {
+  const at = anchorer(spec);
+  const angle = (spec.scene?.angle ?? 60) * DEG;
+  const len = spec.scene?.length ?? 2.4;
+  const tip = [Math.cos(angle) * len, 0, -Math.sin(angle) * len];
+  const doc = baseDoc(spec, { position: [4.6, 3.9, 5.8], lookAt: [0.3, 0.45, -0.2], fov: 34 });
+  doc.grid = { size: 12, divisions: 12, color: '#242b38' };
+  doc.objects.push(
+    { id: 'axis-x', kind: 'arrow', from: [0, 0, 0], to: [3.4, 0, 0], width: 0.04, head: 0.24, color: '#6e9bff', material: 'emissive', opacity: 0 },
+    { id: 'axis-z', kind: 'arrow', from: [0, 0, 0], to: [0, 0, 3.4], width: 0.04, head: 0.24, color: '#44d7c4', material: 'emissive', opacity: 0 },
+    { id: 'axis-y', kind: 'arrow', from: [0, 0, 0], to: [0, 2.6, 0], width: 0.025, head: 0.18, color: '#39414f', opacity: 0 },
+    { id: 'origin', kind: 'sphere', position: [0, 0, 0], radius: 0.09, color: '#f3f4f6', opacity: 0 },
+    { id: 'rotor', kind: 'group', position: [0, 0, 0], opacity: 1 },
+    { id: 'v', kind: 'arrow', from: [0, 0.001, 0], to: [len, 0.001, 0], width: 0.055, head: 0.3, color: '#e879b9', material: 'emissive', parent: 'rotor', opacity: 0 },
+    { id: 'tip', kind: 'sphere', position: [len, 0, 0], radius: 0.12, color: '#e879b9', parent: 'rotor', opacity: 0 },
+    { id: 'orbit', kind: 'tube', points: circlePoints(len, 72, 0.005), radius: 0.012, color: '#39414f', opacity: 0 },
+    { id: 'guide-x', kind: 'line', points: [[tip[0], 0.01, tip[2]], [tip[0], 0.01, 0]], color: '#44d7c4', opacity: 0 },
+    { id: 'guide-z', kind: 'line', points: [[tip[0], 0.01, tip[2]], [0, 0.01, tip[2]]], color: '#6e9bff', opacity: 0 },
+    { id: 'panel', kind: 'screenRect', at: [-700, 120], size: [560, 620], fill: '#0f1218', stroke: '#262d3a', opacity: 0 },
+    { id: 'title', kind: 'screenText', text: spec.title ?? 'Rotation', at: [-925, 460], size: 28, color: '#f3f4f6', align: 'left', opacity: 1 },
+    { id: 'math-x', kind: 'math', tex: "x' = \\cos\\theta\\, x + \\sin\\theta\\, z", at: [-700, 390], size: 28, color: '#f3f4f6', opacity: 0 },
+    { id: 'math-z', kind: 'math', tex: "z' = -\\sin\\theta\\, x + \\cos\\theta\\, z", at: [-700, 310], size: 28, color: '#f3f4f6', opacity: 0 },
+    { id: 'matrix-0', kind: 'screenText', text: 'R_y(θ) =', at: [-820, 255], size: 24, color: '#f3f4f6', align: 'left', opacity: 0 },
+    { id: 'matrix-1', kind: 'screenText', text: '[  cosθ   0   sinθ ]', at: [-820, 210], size: 24, color: '#f3f4f6', align: 'left', opacity: 0 },
+    { id: 'matrix-2', kind: 'screenText', text: '[    0    1     0  ]', at: [-820, 170], size: 24, color: '#f3f4f6', align: 'left', opacity: 0 },
+    { id: 'matrix-3', kind: 'screenText', text: '[ -sinθ   0   cosθ ]', at: [-820, 130], size: 24, color: '#f3f4f6', align: 'left', opacity: 0 },
+    { id: 'note', kind: 'screenText', text: spec.scene?.caption ?? 'A rotation preserves length and changes direction.', at: [-820, -450], size: 22, color: '#7c8db5', align: 'left', opacity: 0 },
+  );
+  label(doc, 'axis-x', 'x', at('setup', 0.15), { screenOffset: [30, 30], color: '#6e9bff' });
+  label(doc, 'axis-z', 'z', at('setup', 0.3), { screenOffset: [30, 30], color: '#44d7c4' });
+  label(doc, 'v', 'v', at('basis'), { screenOffset: [10, -40], color: '#e879b9' });
+  label(doc, 'tip', "R v", at('apply', 0.6), { screenOffset: [50, -10], color: '#e879b9' });
+
+  reveal(doc, 'axis-x', at('setup', 0), { duration: 0.5 });
+  reveal(doc, 'axis-z', at('setup', 0.2), { duration: 0.5 });
+  reveal(doc, 'axis-y', at('setup', 0.35), { duration: 0.5 });
+  reveal(doc, 'origin', at('setup', 0.5), { duration: 0.4 });
+  reveal(doc, 'v', at('basis', 0.1), { duration: 0.7 });
+  reveal(doc, 'tip', at('basis', 0.35), { duration: 0.5 });
+  reveal(doc, 'orbit', at('basis', 0.5), { duration: 0.6 });
+  doc.actions.push({ target: 'rotor', property: 'rotation', at: at('apply'), duration: 1.8, to: [0, angle, 0], easing: 'easeInOutCubic' });
+  reveal(doc, 'guide-x', at('result', 0.1), { duration: 0.6 });
+  reveal(doc, 'guide-z', at('result', 0.25), { duration: 0.6 });
+  reveal(doc, 'panel', at('result', 0.2), { duration: 0.5, to: 0.94 });
+  reveal(doc, 'math-x', at('result', 0.4), { duration: 0.6 });
+  reveal(doc, 'math-z', at('result', 0.5), { duration: 0.6 });
+  ['matrix-0', 'matrix-1', 'matrix-2', 'matrix-3'].forEach((target, i) => {
+    reveal(doc, target, at('formula', i * 0.12, 3), { duration: 0.6 });
+  });
+  reveal(doc, 'note', at('recap', 0, 5), { duration: 0.6 });
+  const check = spec.beats.find(beat => ident(beat.id) === 'check');
+  if (check) {
+    const question = check.visual?.question ?? check.claim ?? 'Check yourself';
+    const answer = check.visual?.answer;
+    const wrap = text => {
+      const words = String(text).split(' ');
+      if (words.length < 7) return text;
+      const mid = Math.ceil(words.length / 2);
+      return `${words.slice(0, mid).join(' ')}\n${words.slice(mid).join(' ')}`;
+    };
+    doc.objects.push(
+      { id: 'check-q', kind: 'screenText', text: wrap(question), at: [-820, 320], size: 26, color: '#f3f4f6', align: 'left', opacity: 0 },
+    );
+    // Clear the working panel when the check starts, and show a panel for the
+    // question so the grid does not run through the words.
+    for (const target of ['math-x', 'math-z', 'matrix-0', 'matrix-1', 'matrix-2', 'matrix-3']) {
+      doc.actions.push({ target, property: 'opacity', at: at('check', -0.2, Math.max(0, spec.beats.length - 2)), duration: 0.3, from: 1, to: 0 });
+    }
+    reveal(doc, 'check-q', at('check', 0, Math.max(0, spec.beats.length - 2)), { duration: 0.6 });
+    if (answer) {
+      doc.objects.push({
+        id: 'check-a', kind: 'screenText', text: wrap(answer), at: [-820, 205], size: 24,
+        color: '#44d7c4', align: 'left', opacity: 0,
+      });
+      reveal(doc, 'check-a', at('check', 2.2, Math.max(0, spec.beats.length - 2)), { duration: 0.6 });
+    }
+  }
+  return doc;
+}
+
+// ------------------------------------------------------------------- vectors
+
+function vectorsDocument(spec) {
+  const at = anchorer(spec);
+  const vectors = spec.scene?.vectors ?? [
+    { to: [2.2, 0, 0], label: 'a', color: 'blue' },
+    { to: [0.8, 0, 1.8], label: 'b', color: 'green' },
+    { to: [0.7, 1.8, 0.9], label: 'c', color: 'pink' },
+  ];
+  const doc = baseDoc(spec, spec.scene?.camera ?? { position: [5.8, 4.8, 6.8], lookAt: [0.2, 0.3, 0.2], fov: 30 });
+  doc.grid = { size: 14, divisions: 14, color: '#242b38' };
+  doc.objects.push(
+    { id: 'origin', kind: 'sphere', position: [0, 0, 0], radius: 0.09, color: '#f3f4f6', opacity: 0 },
+    { id: 'axis-y', kind: 'arrow', from: [0, 0, 0], to: [0, 2.8, 0], width: 0.02, head: 0.15, color: '#39414f', opacity: 0 },
+  );
+  vectors.forEach((vector, i) => {
+    const id = `vec-${i}`;
+    doc.objects.push({
+      id, kind: 'arrow', from: [0, 0, 0], to: vector.to,
+      width: vector.width ?? 0.05, head: 0.28, color: color(vector.color, i === 0 ? 'blue' : 'green'),
+      material: 'emissive', opacity: 0,
+    });
+    label(doc, id, vector.label ?? id, at('vectors', 0.15 + i * 0.1, i), {
+      screenOffset: [20, -30], color: color(vector.color, i === 0 ? 'blue' : 'green'),
+    });
+    reveal(doc, id, at('vectors', 0.1 + i * 0.18, i), { duration: 0.6 });
+  });
+  reveal(doc, 'origin', at('setup', 0.2, 0), { duration: 0.4 });
+  reveal(doc, 'axis-y', at('setup', 0.3, 0), { duration: 0.4 });
+  if (spec.scene?.sum) {
+    doc.objects.push({ id: 'sum', kind: 'arrow', from: [0, 0, 0], to: spec.scene.sum, width: 0.04, head: 0.24, color: '#f5c451', opacity: 0 });
+    reveal(doc, 'sum', at('sum', 0, 1), { duration: 0.7 });
+    label(doc, 'sum', 'a + b', at('sum', 0.4, 1), { screenOffset: [20, -30], color: '#f5c451' });
+  }
+  if (spec.scene?.formula) {
+    doc.objects.push({ id: 'formula', kind: 'math', tex: spec.scene.formula, at: [-820, 410], size: 30, color: '#f3f4f6', opacity: 0 });
+    reveal(doc, 'formula', at('formula', 0, 2), { duration: 0.6 });
+  }
+  if (spec.scene?.caption) {
+    doc.objects.push({ id: 'note', kind: 'screenText', text: spec.scene.caption, at: [-820, -450], size: 22, color: '#7c8db5', align: 'left', opacity: 0 });
+    reveal(doc, 'note', at('recap', 0, spec.beats.length - 1), { duration: 0.6 });
+  }
+  return doc;
+}
+
+// --------------------------------------------------------------------- field
+
+function fieldHeight(x, z) {
+  return 1.7 * Math.exp(-(x * x + z * z) / 5) + 0.45 * Math.sin(x * 1.3) * Math.cos(z * 1.3) + 2.1;
+}
+
+function fieldDocument(spec) {
+  const at = anchorer(spec);
+  const doc = baseDoc(spec, spec.scene?.camera ?? { position: [6.4, 6.2, 7.4], lookAt: [0, 1.4, 0], fov: 30 });
+  doc.grid = { size: 14, divisions: 14, color: '#242b38' };
+  const positions = [];
+  const scales = [];
+  const colors = [];
+  const step = 0.55;
+  let lo = Infinity;
+  let hi = -Infinity;
+  for (let x = -3.3; x <= 3.3; x += step) {
+    for (let z = -3.3; z <= 3.3; z += step) {
+      const h = fieldHeight(x, z);
+      lo = Math.min(lo, h);
+      hi = Math.max(hi, h);
+      positions.push([x, h / 2, z]);
+      scales.push([1, h, 1]);
+    }
+  }
+  positions.forEach((_, i) => {
+    const h = scales[i][1];
+    colors.push(mixHex('#2a4a8a', '#44d7c4', (h - lo) / (hi - lo || 1)));
+  });
+  doc.objects.push({
+    id: 'field', kind: 'instances', shape: 'box', size: [0.16, 1, 0.16],
+    positions, scales, colors, material: 'plastic', opacity: 0,
+  });
+  const gx = 1.4;
+  const gz = 1.0;
+  const h0 = fieldHeight(gx, gz);
+  const dx = (fieldHeight(gx + 0.1, gz) - h0) / 0.1;
+  const dz = (fieldHeight(gx, gz + 0.1) - h0) / 0.1;
+  const mag = Math.hypot(dx, dz) || 1;
+  doc.objects.push({
+    id: 'gradient', kind: 'arrow',
+    from: [gx, h0 + 0.1, gz],
+    to: [gx + (dx / mag) * 1.1, h0 + 0.1 + 0.9, gz + (dz / mag) * 1.1],
+    width: 0.05, head: 0.26, color: '#f5c451', material: 'emissive', opacity: 0,
+  });
+  const path = [];
+  let px = 2.6;
+  let pz = 2.2;
+  for (let i = 0; i < 40; i++) {
+    path.push([px, fieldHeight(px, pz) + 0.06, pz]);
+    const ddx = (fieldHeight(px + 0.05, pz) - fieldHeight(px - 0.05, pz)) / 0.1;
+    const ddz = (fieldHeight(px, pz + 0.05) - fieldHeight(px, pz - 0.05)) / 0.1;
+    const m = Math.hypot(ddx, ddz) || 1;
+    px -= (ddx / m) * 0.12;
+    pz -= (ddz / m) * 0.12;
+  }
+  doc.objects.push({ id: 'descent', kind: 'tube', points: path, radius: 0.03, color: '#e879b9', opacity: 0 });
+  doc.objects.push(
+    { id: 'math', kind: 'math', tex: spec.scene?.formula ?? "\\nabla f = (\\partial f/\\partial x,\\ \\partial f/\\partial z)", at: [-820, 410], size: 30, color: '#f3f4f6', opacity: 0 },
+    { id: 'note', kind: 'screenText', text: spec.scene?.caption ?? 'The arrow points uphill; the path walks downhill.', at: [-820, -450], size: 22, color: '#7c8db5', align: 'left', opacity: 0 },
+  );
+  label(doc, 'gradient', 'gradient', at('gradient', 0.4, 1), { screenOffset: [30, -30], color: '#f5c451' });
+  label(doc, 'descent', 'descent path', at('descent', 0.4, 2), { screenOffset: [30, 20], color: '#e879b9' });
+  reveal(doc, 'field', at('field', 0, 0), { duration: 1.2 });
+  reveal(doc, 'gradient', at('gradient', 0, 1), { duration: 0.7 });
+  reveal(doc, 'descent', at('descent', 0, 2), { duration: 0.9 });
+  reveal(doc, 'math', at('formula', 0, Math.min(2, spec.beats.length - 1)), { duration: 0.6 });
+  reveal(doc, 'note', at('recap', 0, spec.beats.length - 1), { duration: 0.6 });
+  return doc;
+}
+
+// --------------------------------------------------------------------- orbit
+
+function orbitDocument(spec) {
+  const at = anchorer(spec);
+  const radius = spec.scene?.radius ?? 3;
+  const turns = (spec.scene?.turns ?? 0.72) * Math.PI * 2;
+  const doc = baseDoc(spec, spec.scene?.camera ?? { position: [6.2, 5.0, 7.2], lookAt: [0, 0.2, 0], fov: 32 });
+  doc.grid = { size: 16, divisions: 16, color: '#242b38' };
+  doc.objects.push(
+    { id: 'sun', kind: 'sphere', position: [0, 0, 0], radius: 0.7, color: '#f5c451', material: 'emissive', opacity: 0 },
+    { id: 'orbit-ring', kind: 'tube', points: circlePoints(radius, 96, 0), radius: 0.012, color: '#39414f', opacity: 0 },
+    { id: 'system', kind: 'group', position: [0, 0, 0], opacity: 1 },
+    { id: 'planet', kind: 'sphere', position: [radius, 0, 0], radius: 0.32, color: '#6e9bff', parent: 'system', opacity: 0 },
+    { id: 'moon', kind: 'sphere', position: [radius + 0.8, 0, 0], radius: 0.12, color: '#44d7c4', parent: 'system', opacity: 0 },
+    { id: 'math', kind: 'math', tex: spec.scene?.formula ?? "\\omega = \\frac{d\\theta}{dt}", at: [-820, 410], size: 32, color: '#f3f4f6', opacity: 0 },
+    { id: 'note', kind: 'screenText', text: spec.scene?.caption ?? 'A rotation about Y keeps the radius and changes the angle.', at: [-820, -450], size: 22, color: '#7c8db5', align: 'left', opacity: 0 },
+  );
+  label(doc, 'sun', 'axis', at('setup', 0.2, 0), { screenOffset: [24, -30], color: '#f5c451' });
+  label(doc, 'planet', 'planet', at('orbit', 0.4, 1), { screenOffset: [30, -20], color: '#6e9bff' });
+  reveal(doc, 'sun', at('setup', 0, 0), { duration: 0.6 });
+  reveal(doc, 'orbit-ring', at('setup', 0.3, 0), { duration: 0.7 });
+  reveal(doc, 'planet', at('orbit', 0.1, 1), { duration: 0.6 });
+  reveal(doc, 'moon', at('orbit', 0.4, 1), { duration: 0.6 });
+  doc.actions.push({ target: 'system', property: 'rotation', at: at('orbit', 0, 1), duration: spec.scene?.duration ?? 6, to: [0, turns, 0], easing: 'linear' });
+  reveal(doc, 'math', at('formula', 0, Math.min(2, spec.beats.length - 1)), { duration: 0.6 });
+  reveal(doc, 'note', at('recap', 0, spec.beats.length - 1), { duration: 0.6 });
+  return doc;
+}
+
+// ----------------------------------------------------------------- structure
+
+function structureDocument(spec) {
+  const at = anchorer(spec);
+  const layers = spec.scene?.layers ?? [
+    { label: 'input', color: 'blue' },
+    { label: 'transform', color: 'green' },
+    { label: 'attention', color: 'yellow' },
+    { label: 'output', color: 'pink' },
+  ];
+  const doc = baseDoc(spec, spec.scene?.camera ?? { position: [6.6, 5.2, 7.2], lookAt: [0, 1.2, 0], fov: 30 });
+  doc.grid = { size: 14, divisions: 14, color: '#242b38' };
+  layers.forEach((layer, i) => {
+    const id = `layer-${i}`;
+    doc.objects.push({
+      id, kind: 'box', position: [0, 0.35 + i * 0.62, 0], size: [3.4, 0.34, 2.2],
+      color: color(layer.color, i % 2 ? 'green' : 'blue'), material: 'plastic', edges: true, opacity: 0,
+    });
+    label(doc, id, layer.label ?? id, at('labels', 0.15 + i * 0.12, 2), { screenOffset: [70, -10], color: color(layer.color, 'ink') });
+    reveal(doc, id, at('layers', 0.12 + i * 0.14, 0), { duration: 0.6 });
+    doc.actions.push({
+      target: id, property: 'position', at: at('explode', 0, 1), duration: 1.2,
+      from: [0, 0.35 + i * 0.62, 0], to: [0, 0.35 + i * 1.25, 0], easing: 'easeInOutCubic',
+    });
+  });
+  doc.objects.push({
+    id: 'note', kind: 'screenText', text: spec.scene?.caption ?? 'Explode the stack to see each layer on its own.',
+    at: [-820, -450], size: 22, color: '#7c8db5', align: 'left', opacity: 0,
+  });
+  reveal(doc, 'note', at('recap', 0, spec.beats.length - 1), { duration: 0.6 });
+  return doc;
+}
+
+// ------------------------------------------------------------------- frustum
+
+function frustumDocument(spec) {
+  const at = anchorer(spec);
+  const doc = baseDoc(spec, spec.scene?.camera ?? { position: [6.4, 4.6, 8.4], lookAt: [0, 1.2, 3.2], fov: 32 });
+  doc.grid = { size: 18, divisions: 18, color: '#242b38' };
+  const apex = [0, 1.6, 0];
+  const near = 2.2;
+  const far = 6.2;
+  const nearW = 1.3;
+  const nearH = 0.95;
+  const farW = nearW * (far / near);
+  const farH = nearH * (far / near);
+  const corners = (z, w, h) => [
+    [-w / 2, apex[1] - h / 2, z], [w / 2, apex[1] - h / 2, z],
+    [w / 2, apex[1] + h / 2, z], [-w / 2, apex[1] + h / 2, z],
+  ];
+  const nearPts = corners(near, nearW, nearH);
+  const farPts = corners(far, farW, farH);
+  doc.objects.push(
+    { id: 'apex', kind: 'sphere', position: apex, radius: 0.14, color: '#44d7c4', opacity: 0 },
+    { id: 'near-plane', kind: 'polygon', points: nearPts, fill: '#6e9bff', stroke: '#6e9bff', opacity: 0 },
+    { id: 'far-plane', kind: 'polygon', points: farPts, fill: '#e879b9', stroke: '#e879b9', opacity: 0 },
+    { id: 'math', kind: 'math', tex: spec.scene?.formula ?? "\\tan(\\theta/2) = \\frac{h}{2d}", at: [-820, 410], size: 32, color: '#f3f4f6', opacity: 0 },
+    { id: 'note', kind: 'screenText', text: spec.scene?.caption ?? 'The frustum is the part of the view between the near and far planes.', at: [-820, -450], size: 22, color: '#7c8db5', align: 'left', opacity: 0 },
+  );
+  farPts.forEach((point, i) => {
+    doc.objects.push({ id: `edge-${i}`, kind: 'line', points: [apex, point], color: '#39414f', opacity: 0 });
+    reveal(doc, `edge-${i}`, at('edges', 0.05 + i * 0.08, 1), { duration: 0.5 });
+  });
+  label(doc, 'apex', 'eye', at('setup', 0.2, 0), { screenOffset: [24, -30], color: '#44d7c4' });
+  label(doc, 'near-plane', 'near', at('planes', 0.2, 1), { screenOffset: [-40, 30], color: '#6e9bff' });
+  label(doc, 'far-plane', 'far', at('planes', 0.4, 1), { screenOffset: [40, -20], color: '#e879b9' });
+  reveal(doc, 'apex', at('setup', 0, 0), { duration: 0.5 });
+  reveal(doc, 'near-plane', at('planes', 0, 1), { duration: 0.6, to: 0.18 });
+  reveal(doc, 'far-plane', at('planes', 0.25, 1), { duration: 0.6, to: 0.16 });
+  doc.relations.push(
+    { kind: 'measure', from: apex, to: [0, apex[1], near], offset: [1.1, 0, 0], label: 'near', labelSize: 16, color: '#6e9bff', revealAt: at('depth', 0, 2) },
+    { kind: 'measure', from: apex, to: [0, apex[1], far], offset: [1.1, 0, 0], label: 'far', labelSize: 16, color: '#e879b9', revealAt: at('depth', 0.2, 2) },
+  );
+  reveal(doc, 'math', at('formula', 0, Math.min(3, spec.beats.length - 1)), { duration: 0.6 });
+  reveal(doc, 'note', at('recap', 0, spec.beats.length - 1), { duration: 0.6 });
+  return doc;
+}
+
+// -------------------------------------------------------------------- points
+
+function pointsDocument(spec) {
+  const at = anchorer(spec);
+  const doc = baseDoc(spec, spec.scene?.camera ?? { position: [6.2, 5.4, 7.6], lookAt: [0, 1.0, 0], fov: 30 });
+  doc.grid = { size: 14, divisions: 14, color: '#242b38' };
+  const wave = (x, z) => 1.5 + 0.7 * Math.sin(x * 1.2) * Math.cos(z * 1.2) + 0.5 * Math.cos(x * 0.7 + z * 0.7);
+  const positions = [];
+  const colors = [];
+  const step = 0.4;
+  let lo = Infinity;
+  let hi = -Infinity;
+  const samples = [];
+  for (let x = -3; x <= 3; x += step) {
+    for (let z = -3; z <= 3; z += step) {
+      const y = wave(x, z);
+      lo = Math.min(lo, y);
+      hi = Math.max(hi, y);
+      samples.push([x, y, z]);
+    }
+  }
+  samples.forEach(([x, y, z]) => {
+    positions.push([x, y, z]);
+    colors.push(mixHex('#2a4a8a', '#e879b9', (y - lo) / (hi - lo || 1)));
+  });
+  doc.objects.push({
+    id: 'cloud', kind: 'instances', shape: 'sphere', radius: 0.055,
+    positions, colors, opacity: 0,
+  });
+  doc.objects.push(
+    { id: 'note', kind: 'screenText', text: spec.scene?.caption ?? 'Every point is a sample; the shape is the set of samples.', at: [-820, -450], size: 22, color: '#7c8db5', align: 'left', opacity: 0 },
+  );
+  label(doc, 'cloud', 'point cloud', at('cloud', 0.4, 0), { screenOffset: [20, -20], color: '#e879b9' });
+  reveal(doc, 'cloud', at('cloud', 0, 0), { duration: 1.2 });
+  reveal(doc, 'note', at('recap', 0, spec.beats.length - 1), { duration: 0.6 });
+  return doc;
+}
+
+// ------------------------------------------------------------- cross-section
+
+function crossSectionDocument(spec) {
+  const at = anchorer(spec);
+  const slices = spec.scene?.slices ?? 12;
+  const doc = baseDoc(spec, spec.scene?.camera ?? { position: [5.6, 4.4, 6.6], lookAt: [0, 0.8, 0], fov: 30 });
+  doc.grid = { size: 12, divisions: 12, color: '#242b38' };
+  for (let i = 0; i < slices; i++) {
+    const id = `slice-${i}`;
+    const t = i / Math.max(1, slices - 1);
+    doc.objects.push({
+      id, kind: 'cylinder', position: [0, 0.08 + i * 0.14, 0], radius: 1.0,
+      height: 0.12, segments: 48, color: mixHex('#2a4a8a', '#44d7c4', t), opacity: 0,
+    });
+    reveal(doc, id, at('slices', 0.08 * i, 1), { duration: 0.35 });
+  }
+  doc.objects.push(
+    { id: 'label-top', kind: 'screenText', text: 'top', at: [-820, 410], size: 24, color: '#44d7c4', align: 'left', opacity: 0 },
+    { id: 'label-bottom', kind: 'screenText', text: 'bottom', at: [-820, -450], size: 24, color: '#6e9bff', align: 'left', opacity: 0 },
+    { id: 'note', kind: 'screenText', text: spec.scene?.caption ?? 'A solid can be read as a stack of cross-sections.', at: [-820, -500], size: 22, color: '#7c8db5', align: 'left', opacity: 0 },
+  );
+  reveal(doc, 'label-top', at('solid', 0.2, 0), { duration: 0.4 });
+  reveal(doc, 'label-bottom', at('solid', 0.4, 0), { duration: 0.4 });
+  reveal(doc, 'note', at('recap', 0, spec.beats.length - 1), { duration: 0.6 });
+  return doc;
+}
+
+// ------------------------------------------------------------ generic adapter
+
+function fmtValue(value) {
+  if (value === null || value === undefined) return '';
+  if (typeof value === 'object') return JSON.stringify(value);
+  return String(value);
+}
+
+// Flatten a 2D-first visual into a few readable lines for a screen panel.
+function panelLines(visual, beat) {
+  switch (visual.kind) {
+    case 'memory':
+      return (visual.objects ?? []).map(o => {
+        const fields = (o.fields ?? []).map(f => (typeof f === 'string' ? f : `${f.name}: ${f.value}`));
+        return `${o.label ?? o.id}${fields.length ? ` — ${fields.join(', ')}` : ''}`;
+      });
+    case 'trace': {
+      const vars = (visual.variables ?? []).map(v => `${v.name} = ${v.value}`);
+      return [...String(visual.code ?? '').split('\n'), '', ...vars];
+    }
+    case 'graph': {
+      const nodes = (visual.nodes ?? []).map(n => n.label ?? n.id);
+      const edges = (visual.edges ?? []).map(e => `${e.from} → ${e.to}`);
+      return [...nodes, '', ...edges];
+    }
+    case 'timeline':
+      return (visual.messages ?? []).map(m => `${m.from} → ${m.to}: ${m.label ?? ''}`);
+    case 'state-machine':
+      return (visual.transitions ?? []).map(t => `${t.from} → ${t.to}  ${t.label ?? ''}`);
+    case 'tree': {
+      const lines = [];
+      const walk = (node, depth) => {
+        lines.push(`${'  '.repeat(depth)}${node.label ?? node.id}`);
+        (node.children ?? []).forEach(child => walk(child, depth + 1));
+      };
+      if (visual.root) walk(visual.root, 0);
+      return lines;
+    }
+    case 'before-after':
+      return [
+        `before: ${(visual.before?.points ?? []).join(', ')}`,
+        `after: ${(visual.after?.points ?? []).join(', ')}`,
+      ];
+    case 'line-chart':
+      return [`${(visual.labels ?? []).join('  ')}`, `${(visual.values ?? []).join('  ')}`];
+    case 'number':
+      return [`${visual.prefix ?? ''}${visual.value ?? ''}${visual.suffix ?? ''}`, visual.caption ?? ''];
+    case 'table':
+      return [
+        (visual.columns ?? []).join('  |  '),
+        ...(visual.rows ?? []).map(row => row.join('  |  ')),
+      ];
+    case 'definition':
+      return [visual.meaning ?? '', visual.example ? `e.g. ${visual.example}` : ''];
+    case 'annotated':
+      return (visual.notes ?? []).map(n => `${n.text}`);
+    default:
+      return [beat.claim ?? ''];
+  }
+}
+
+function clampText(lines, max = 14) {
+  return lines.filter(line => line !== undefined && line !== null).slice(0, max).join('\n');
+}
+
+function genericDocument(spec) {
   const doc = {
     version: 1,
     background: '#12151c',
@@ -100,18 +606,31 @@ export function compose3d(spec) {
     });
     reveal(title.id);
 
-    if (visual.kind === 'concept' || (visual.kind !== 'flow' && visual.kind !== 'compare' && nodes.length)) {
+    if (PANEL_KINDS.has(visual.kind)) {
+      const card = add({
+        id: `${id}_card`, kind: 'screenRect', at: [0, 40], size: [1180, 640],
+        fill: '#171b24', stroke: '#2a3140', opacity: 0,
+      });
+      reveal(card.id, 0.05);
+      const body = add({
+        id: `${id}_body`, kind: 'screenText', text: clampText(panelLines(visual, beat)),
+        at: [-560, 300], size: 24, color: '#d6dbe6', opacity: 0, align: 'left',
+      });
+      reveal(body.id, 0.2);
+      const accent = add({
+        id: `${id}_accent`, kind: 'torus', position: [0, 0, 0], radius: 1.1, tube: 0.06,
+        color: color(visual.color, 'accent'), material: 'emissive', opacity: 0,
+      });
+      reveal(accent.id, 0.3);
+      doc.actions.push({ target: accent.id, property: 'rotation', at: { cue: id, offset: 0.3 }, duration: 5, to: [0.4, Math.PI * 2, 0.2], easing: 'linear' });
+    } else if (visual.kind === 'concept' || (visual.kind !== 'flow' && visual.kind !== 'compare' && nodes.length)) {
       const node = nodes[0] ?? { id: 'concept', label: visual.title ?? beat.claim, color: 'accent' };
       const object = add({
         id: `${id}_${node.id}`, kind: 'box', position: [0, 0, 0], size: [2.4, 1.2, 1],
         color: color(node.color, 'accent'), material: 'plastic', opacity: 0,
       });
       reveal(object.id);
-      doc.relations.push({
-        kind: 'label', id: `${id}_${node.id}_label`, target: object.id,
-        text: node.label ?? node.id, offset: [0, 1.1, 0], color: color(node.color, 'accent'),
-        size: 20, revealAt: cue,
-      });
+      label(doc, object.id, node.label ?? node.id, cue, { offset: [0, 1.1, 0], color: color(node.color, 'accent'), size: 20 });
       local.push(`${id}_${node.id}_label`);
       if (node.detail) {
         const detail = add({
@@ -130,10 +649,8 @@ export function compose3d(spec) {
           color: color(node.color, i === 0 ? 'blue' : 'green'), material: 'plastic', opacity: 0,
         });
         reveal(object.id, i * 0.12);
-        doc.relations.push({
-          kind: 'label', id: `${id}_${node.id}_label`, target: object.id,
-          text: node.label ?? node.id, offset: [0, 0.95, 0],
-          color: color(node.color, 'ink'), size: 18, revealAt: { cue: id, offset: 0.15 + i * 0.1 },
+        label(doc, object.id, node.label ?? node.id, { cue: id, offset: 0.15 + i * 0.1 }, {
+          offset: [0, 0.95, 0], color: color(node.color, 'ink'), size: 18,
         });
         local.push(`${id}_${node.id}_label`);
         if (i < n - 1) {
@@ -155,10 +672,8 @@ export function compose3d(spec) {
           size: [2, 1, 1], color: i ? '#44d7c4' : '#6e9bff', material: 'plastic', opacity: 0,
         });
         reveal(object.id, i * 0.15);
-        doc.relations.push({
-          kind: 'label', id: `${id}_side_${i}_label`, target: object.id,
-          text: side.title, offset: [0, 0.95, 0], color: i ? '#44d7c4' : '#6e9bff',
-          size: 20, revealAt: { cue: id, offset: i * 0.15 },
+        label(doc, object.id, side.title, { cue: id, offset: i * 0.15 }, {
+          offset: [0, 0.95, 0], color: i ? '#44d7c4' : '#6e9bff', size: 20,
         });
         local.push(`${id}_side_${i}_label`);
         if (side.points?.length) {
@@ -188,6 +703,28 @@ export function compose3d(spec) {
     previous = local;
   }
   return doc;
+}
+
+// ------------------------------------------------------------------ dispatch
+
+const BUILDERS = {
+  projection: projectionDocument,
+  transform: transformDocument,
+  vectors: vectorsDocument,
+  field: fieldDocument,
+  orbit: orbitDocument,
+  structure: structureDocument,
+  frustum: frustumDocument,
+  points: pointsDocument,
+  'cross-section': crossSectionDocument,
+};
+
+export function compose3d(spec) {
+  if (!Array.isArray(spec.beats) || !spec.beats.length) throw new Error('compose3d: beats must be a non-empty array');
+  const kind = spec.scene?.kind;
+  const build = kind ? BUILDERS[kind] : null;
+  if (build) return build(spec);
+  return genericDocument(spec);
 }
 
 export function writeDocument(spec, outFile) {

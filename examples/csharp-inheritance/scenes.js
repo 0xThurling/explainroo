@@ -7,8 +7,7 @@ export default {
     // A class bundles state and behavior.
     const {left, top, w, h} = s.safe;
     s.text("Start with a class", { x: s.cx, y: top + 44, size: 34, color: 'muted', align: 'center', at: -1 });
-    s.box("Animal", { id: "animal", x: s.cx, y: top + h * 0.46, w: Math.min(560, w * 0.58), h: 170, size: 40, color: "blue", width: 4, at: -1, enter: 'pop' });
-    s.note("Name · Age · Speak()", { x: s.cx, y: (top + h * 0.46) + (170) / 2 + 42, size: 28, at: -1 });
+    s.box("animal", { id: "animal", x: s.cx, y: top + h * 0.46, w: Math.min(560, w * 0.58), h: 170, size: 40, color: "accent", width: 4, at: 0, enter: 'pop' });
     s.note("state + behavior in one type", { x: s.cx, y: top + h * 0.82, size: 30, at: "#classes-focus" });
   },
 
@@ -17,15 +16,13 @@ export default {
     // A derived class reuses and specializes a base class.
     const {left, top, w, h} = s.safe;
     s.text("Reuse through derivation", { x: s.cx, y: top + 44, size: 34, color: 'muted', align: 'center', at: -1 });
-    const xs = s.row(2, { width: w * 0.86 });
-    const bw = Math.min(300, (w * 0.86) / 2.2);
+    const xs = s.row(2, { width: w * 0.88 });
+    const bw = Math.min(250, (w * 0.88) / 2.2);
     const by = top + h * 0.46;
-    s.box("Animal", { id: "animal", x: xs[0], y: by, w: bw, h: 150, size: 40, color: "blue", width: 2, at: 0, enter: 'pop' });
-    s.note("Name · Age · Speak()", { x: xs[0], y: (by) + (150) / 2 + 42, size: 28, at: 0 });
-    s.box("Dog : Animal", { id: "dog", x: xs[1], y: by, w: bw, h: 150, size: 40, color: "accent", width: 4, at: 0.08, enter: 'pop' });
-    s.note("adds Bark()", { x: xs[1], y: (by) + (150) / 2 + 42, size: 28, at: 0.08 });
-    s.arrow("animal", "dog", { at: "#derived-focus", label: "inherits", labelSize: 28, color: 'muted', width: 4 });
-    s.annotate("dog", { type: 'box', color: 'accent', padding: 18, at: "#derived-focus" });
+    s.box("animal", { id: "animal", x: xs[0], y: by, w: bw, h: 150, size: 40, color: "blue", width: 2, at: -1, enter: 'pop' });
+    s.box("dog", { id: "dog", x: xs[1], y: by, w: bw, h: 150, size: 40, color: "accent", width: 4, at: 0.08, enter: 'pop' });
+    s.arrow("animal", "dog", { at: "#derived-focus", bend: 0, label: "inherits", labelSide: 'above', labelOffset: 34, labelSize: 26, color: 'muted', width: 4 });
+    s.annotate("dog", { type: "underline", color: 'accent', padding: 18, at: "#derived-focus" });
     s.note("the derived type adds to the base", { x: s.cx, y: top + h * 0.86, size: 30, at: "#derived-focus" });
   },
 
@@ -34,10 +31,10 @@ export default {
     // A Dog is an Animal, but not every Animal is a Dog.
     const {left: safeLeft, top, w, h} = s.safe;
     s.text("What is-a actually means", { x: s.cx, y: top + 44, size: 34, color: 'muted', align: 'center', at: -1 });
-    s.box("Animal", { id: 'left', x: safeLeft + w * 0.25, y: top + h * 0.36, w: Math.min(620, w * 0.4), h: 150, size: 40, color: 'blue', at: 0 });
-    s.box("Dog", { id: 'right', x: safeLeft + w * 0.75, y: top + h * 0.36, w: Math.min(620, w * 0.4), h: 150, size: 40, color: 'green', at: 0.1 });
-    s.list(["a general type","shared behavior"], { x: safeLeft + w * 0.08, y: top + h * 0.52, size: 32, width: w * 0.34, bullet: 'dash', at: "#isa-focus" });
-    s.list(["a more specific type","adds Bark()"], { x: safeLeft + w * 0.58, y: top + h * 0.52, size: 32, width: w * 0.34, bullet: 'check', at: "#isa-focus" });
+    s.box("Animal", { id: 'left', x: safeLeft + w * 0.25, y: top + h * 0.36, w: Math.min(620, w * 0.4), h: 150, size: 40, color: 'blue', at: -1 });
+    s.box("Dog", { id: 'right', x: safeLeft + w * 0.75, y: top + h * 0.36, w: Math.min(620, w * 0.4), h: 150, size: 40, color: 'green', at: -1 });
+    s.list(["a general type","shared behavior"], { x: safeLeft + w * 0.08, y: top + h * 0.52, size: 32, width: w * 0.34, bullet: 'dash', at: 0.5 });
+    s.list(["a more specific type","adds Bark()"], { x: safeLeft + w * 0.58, y: top + h * 0.52, size: 32, width: w * 0.34, bullet: 'check', at: 0.5 });
   },
 
   override(s) {
@@ -69,18 +66,15 @@ export default {
     // A base reference can call a derived override.
     const {left, top, w, h} = s.safe;
     s.text("polymorphism", { x: s.cx, y: top + 44, size: 34, color: 'muted', align: 'center', at: -1 });
-    const xs = s.row(3, { width: w * 0.86 });
-    const bw = Math.min(300, (w * 0.86) / 3.2);
+    const xs = s.row(3, { width: w * 0.88 });
+    const bw = Math.min(250, (w * 0.88) / 3.2);
     const by = top + h * 0.46;
-    s.box("Animal a", { id: "ref", x: xs[0], y: by, w: bw, h: 150, size: 40, color: "blue", width: 2, at: 0, enter: 'pop' });
-    s.note("compile-time type", { x: xs[0], y: (by) + (150) / 2 + 42, size: 28, at: 0 });
-    s.box("new Dog()", { id: "obj", x: xs[1], y: by, w: bw, h: 150, size: 40, color: "blue", width: 2, at: 0.08, enter: 'pop' });
-    s.note("runtime object", { x: xs[1], y: (by) + (150) / 2 + 42, size: 28, at: 0.08 });
-    s.box("a.Speak()", { id: "call", x: xs[2], y: by, w: bw, h: 150, size: 40, color: "accent", width: 4, at: 0.16, enter: 'pop' });
-    s.note("prints Woof", { x: xs[2], y: (by) + (150) / 2 + 42, size: 28, at: 0.16 });
-    s.arrow("ref", "obj", { at: "#polymorphism-focus", label: "points to", labelSize: 28, color: 'muted', width: 4 });
-    s.arrow("obj", "call", { at: "#polymorphism-focus", label: "dispatches to", labelSize: 28, color: 'muted', width: 4 });
-    s.annotate("call", { type: 'box', color: 'accent', padding: 18, at: "#polymorphism-focus" });
+    s.box("ref", { id: "ref", x: xs[0], y: by, w: bw, h: 150, size: 40, color: "blue", width: 2, at: 0, enter: 'pop' });
+    s.box("obj", { id: "obj", x: xs[1], y: by, w: bw, h: 150, size: 40, color: "blue", width: 2, at: 0.08, enter: 'pop' });
+    s.box("call", { id: "call", x: xs[2], y: by, w: bw, h: 150, size: 40, color: "accent", width: 4, at: 0.16, enter: 'pop' });
+    s.arrow("ref", "obj", { at: "#polymorphism-focus", bend: 0, label: "points to", labelSide: 'above', labelOffset: 34, labelSize: 26, color: 'muted', width: 4 });
+    s.arrow("obj", "call", { at: "#polymorphism-focus", bend: 0, label: "dispatches to", labelSide: 'above', labelOffset: 34, labelSize: 26, color: 'muted', width: 4 });
+    s.annotate("call", { type: "underline", color: 'accent', padding: 18, at: "#polymorphism-focus" });
     s.note("the object decides which override runs", { x: s.cx, y: top + h * 0.86, size: 30, at: "#polymorphism-focus" });
   },
 
@@ -88,6 +82,6 @@ export default {
     s.camera([]);
     // Use inheritance for an is-a relationship.
     s.text("Remember", { x: s.cx, y: s.safe.top + 60, size: 50, align: 'center', at: -1 });
-    s.list(["A derived class reuses an accessible base class.","A Dog is an Animal; not every Animal is a Dog.","virtual and override enable polymorphism.","abstract forces a derived implementation.","Prefer composition for has-a."], { x: s.safe.left + s.safe.w * 0.12, y: s.safe.top + s.safe.h * 0.28, size: 38, width: s.safe.w * 0.76, bullet: 'check', bulletColor: 'green', stagger: 0.25, at: "#summary-focus" });
+    s.list(["A derived class reuses an accessible base class.","A Dog is an Animal; not every Animal is a Dog.","virtual and override enable polymorphism.","abstract forces a derived implementation.","Prefer composition for has-a."], { x: s.safe.left + s.safe.w * 0.12, y: s.safe.top + s.safe.h * 0.28, size: 38, width: s.safe.w * 0.76, bullet: 'check', bulletColor: 'green', stagger: 1.2, at: 0.4 });
   },
 };

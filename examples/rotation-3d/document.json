@@ -1,0 +1,1091 @@
+{
+  "version": 1,
+  "background": "#12151c",
+  "shadows": false,
+  "camera": {
+    "position": [
+      4.6,
+      3.9,
+      5.8
+    ],
+    "lookAt": [
+      0.3,
+      0.45,
+      -0.2
+    ],
+    "fov": 34
+  },
+  "grid": {
+    "size": 12,
+    "divisions": 12,
+    "color": "#242b38"
+  },
+  "narration": [
+    {
+      "id": "setup",
+      "text": "A rotation matrix is easier to read as a change of basis than as nine numbers on a page."
+    },
+    {
+      "id": "basis",
+      "text": "Start on the ground plane with the x and z axes, and a vector v lying along x."
+    },
+    {
+      "id": "apply",
+      "text": "A rotation of sixty degrees about y turns the whole basis, and every vector turns with it."
+    },
+    {
+      "id": "result",
+      "text": "The tip lands near x equals one point one and z equals minus one point nine. The guides show those new components."
+    },
+    {
+      "id": "formula",
+      "text": "Written out, the matrix is just cosines and sines acting on x and z."
+    },
+    {
+      "id": "check",
+      "text": "Before the recap, if the matrix only rotates, what stays the same?"
+    },
+    {
+      "id": "recap",
+      "text": "A rotation preserves length and handedness. It changes direction, not size."
+    }
+  ],
+  "objects": [
+    {
+      "id": "axis-x",
+      "kind": "arrow",
+      "from": [
+        0,
+        0,
+        0
+      ],
+      "to": [
+        3.4,
+        0,
+        0
+      ],
+      "width": 0.04,
+      "head": 0.24,
+      "color": "#6e9bff",
+      "material": "emissive",
+      "opacity": 0
+    },
+    {
+      "id": "axis-z",
+      "kind": "arrow",
+      "from": [
+        0,
+        0,
+        0
+      ],
+      "to": [
+        0,
+        0,
+        3.4
+      ],
+      "width": 0.04,
+      "head": 0.24,
+      "color": "#44d7c4",
+      "material": "emissive",
+      "opacity": 0
+    },
+    {
+      "id": "axis-y",
+      "kind": "arrow",
+      "from": [
+        0,
+        0,
+        0
+      ],
+      "to": [
+        0,
+        2.6,
+        0
+      ],
+      "width": 0.025,
+      "head": 0.18,
+      "color": "#39414f",
+      "opacity": 0
+    },
+    {
+      "id": "origin",
+      "kind": "sphere",
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "radius": 0.09,
+      "color": "#f3f4f6",
+      "opacity": 0
+    },
+    {
+      "id": "rotor",
+      "kind": "group",
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "opacity": 1
+    },
+    {
+      "id": "v",
+      "kind": "arrow",
+      "from": [
+        0,
+        0.001,
+        0
+      ],
+      "to": [
+        2.4,
+        0.001,
+        0
+      ],
+      "width": 0.055,
+      "head": 0.3,
+      "color": "#e879b9",
+      "material": "emissive",
+      "parent": "rotor",
+      "opacity": 0
+    },
+    {
+      "id": "tip",
+      "kind": "sphere",
+      "position": [
+        2.4,
+        0,
+        0
+      ],
+      "radius": 0.12,
+      "color": "#e879b9",
+      "parent": "rotor",
+      "opacity": 0
+    },
+    {
+      "id": "orbit",
+      "kind": "tube",
+      "points": [
+        [
+          2.4,
+          0.005,
+          0
+        ],
+        [
+          2.3908672754201894,
+          0.005,
+          0.2091737825943796
+        ],
+        [
+          2.363538607229299,
+          0.005,
+          0.4167556264006328
+        ],
+        [
+          2.318221983093764,
+          0.005,
+          0.6211657082460498
+        ],
+        [
+          2.25526228988618,
+          0.005,
+          0.8208483439816049
+        ],
+        [
+          2.1751386888879596,
+          0.005,
+          1.0142838281776787
+        ],
+        [
+          2.078460969082653,
+          0.005,
+          1.1999999999999997
+        ],
+        [
+          1.9659649062935802,
+          0.005,
+          1.3765834472425105
+        ],
+        [
+          1.8385066634855471,
+          0.005,
+          1.5426902632476942
+        ],
+        [
+          1.697056274847714,
+          0.005,
+          1.6970562748477138
+        ],
+        [
+          1.5426902632476944,
+          0.005,
+          1.8385066634855471
+        ],
+        [
+          1.3765834472425107,
+          0.005,
+          1.96596490629358
+        ],
+        [
+          1.2000000000000002,
+          0.005,
+          2.0784609690826525
+        ],
+        [
+          1.0142838281776787,
+          0.005,
+          2.1751386888879596
+        ],
+        [
+          0.8208483439816051,
+          0.005,
+          2.25526228988618
+        ],
+        [
+          0.6211657082460503,
+          0.005,
+          2.3182219830937636
+        ],
+        [
+          0.41675562640063296,
+          0.005,
+          2.363538607229299
+        ],
+        [
+          0.20917378259437952,
+          0.005,
+          2.3908672754201894
+        ],
+        [
+          1.4695761589768238e-16,
+          0.005,
+          2.4
+        ],
+        [
+          -0.20917378259437922,
+          0.005,
+          2.3908672754201894
+        ],
+        [
+          -0.41675562640063274,
+          0.005,
+          2.363538607229299
+        ],
+        [
+          -0.62116570824605,
+          0.005,
+          2.318221983093764
+        ],
+        [
+          -0.8208483439816043,
+          0.005,
+          2.25526228988618
+        ],
+        [
+          -1.0142838281776783,
+          0.005,
+          2.17513868888796
+        ],
+        [
+          -1.1999999999999995,
+          0.005,
+          2.078460969082653
+        ],
+        [
+          -1.3765834472425107,
+          0.005,
+          1.96596490629358
+        ],
+        [
+          -1.5426902632476944,
+          0.005,
+          1.8385066634855471
+        ],
+        [
+          -1.6970562748477138,
+          0.005,
+          1.697056274847714
+        ],
+        [
+          -1.838506663485547,
+          0.005,
+          1.5426902632476946
+        ],
+        [
+          -1.9659649062935804,
+          0.005,
+          1.3765834472425102
+        ],
+        [
+          -2.078460969082652,
+          0.005,
+          1.2000000000000008
+        ],
+        [
+          -2.1751386888879596,
+          0.005,
+          1.0142838281776787
+        ],
+        [
+          -2.25526228988618,
+          0.005,
+          0.8208483439816053
+        ],
+        [
+          -2.318221983093764,
+          0.005,
+          0.6211657082460493
+        ],
+        [
+          -2.363538607229299,
+          0.005,
+          0.41675562640063263
+        ],
+        [
+          -2.3908672754201894,
+          0.005,
+          0.20917378259437966
+        ],
+        [
+          -2.4,
+          0.005,
+          2.9391523179536476e-16
+        ],
+        [
+          -2.3908672754201894,
+          0.005,
+          -0.20917378259437905
+        ],
+        [
+          -2.3635386072292994,
+          0.005,
+          -0.4167556264006321
+        ],
+        [
+          -2.318221983093764,
+          0.005,
+          -0.6211657082460488
+        ],
+        [
+          -2.25526228988618,
+          0.005,
+          -0.8208483439816048
+        ],
+        [
+          -2.1751386888879605,
+          0.005,
+          -1.0142838281776774
+        ],
+        [
+          -2.0784609690826525,
+          0.005,
+          -1.2000000000000002
+        ],
+        [
+          -1.9659649062935807,
+          0.005,
+          -1.37658344724251
+        ],
+        [
+          -1.838506663485548,
+          0.005,
+          -1.5426902632476933
+        ],
+        [
+          -1.6970562748477145,
+          0.005,
+          -1.6970562748477138
+        ],
+        [
+          -1.5426902632476946,
+          0.005,
+          -1.838506663485547
+        ],
+        [
+          -1.3765834472425094,
+          0.005,
+          -1.9659649062935811
+        ],
+        [
+          -1.200000000000001,
+          0.005,
+          -2.078460969082652
+        ],
+        [
+          -1.0142838281776798,
+          0.005,
+          -2.175138688887959
+        ],
+        [
+          -0.8208483439816044,
+          0.005,
+          -2.25526228988618
+        ],
+        [
+          -0.6211657082460494,
+          0.005,
+          -2.318221983093764
+        ],
+        [
+          -0.4167556264006328,
+          0.005,
+          -2.363538607229299
+        ],
+        [
+          -0.2091737825943798,
+          0.005,
+          -2.3908672754201894
+        ],
+        [
+          -4.408728476930471e-16,
+          0.005,
+          -2.4
+        ],
+        [
+          0.20917378259437894,
+          0.005,
+          -2.3908672754201894
+        ],
+        [
+          0.4167556264006319,
+          0.005,
+          -2.3635386072292994
+        ],
+        [
+          0.6211657082460487,
+          0.005,
+          -2.318221983093764
+        ],
+        [
+          0.8208483439816056,
+          0.005,
+          -2.25526228988618
+        ],
+        [
+          1.0142838281776771,
+          0.005,
+          -2.1751386888879605
+        ],
+        [
+          1.1999999999999984,
+          0.005,
+          -2.0784609690826534
+        ],
+        [
+          1.3765834472425105,
+          0.005,
+          -1.9659649062935802
+        ],
+        [
+          1.5426902632476942,
+          0.005,
+          -1.8385066634855474
+        ],
+        [
+          1.6970562748477136,
+          0.005,
+          -1.6970562748477145
+        ],
+        [
+          1.8385066634855467,
+          0.005,
+          -1.5426902632476949
+        ],
+        [
+          1.9659649062935798,
+          0.005,
+          -1.3765834472425116
+        ],
+        [
+          2.078460969082653,
+          0.005,
+          -1.199999999999999
+        ],
+        [
+          2.175138688887959,
+          0.005,
+          -1.01428382817768
+        ],
+        [
+          2.25526228988618,
+          0.005,
+          -0.8208483439816047
+        ],
+        [
+          2.318221983093764,
+          0.005,
+          -0.6211657082460497
+        ],
+        [
+          2.363538607229299,
+          0.005,
+          -0.4167556264006329
+        ],
+        [
+          2.3908672754201894,
+          0.005,
+          -0.20917378259437996
+        ],
+        [
+          2.4,
+          0.005,
+          -5.878304635907295e-16
+        ]
+      ],
+      "radius": 0.012,
+      "color": "#39414f",
+      "opacity": 0
+    },
+    {
+      "id": "guide-x",
+      "kind": "line",
+      "points": [
+        [
+          1.2000000000000002,
+          0.01,
+          -2.0784609690826525
+        ],
+        [
+          1.2000000000000002,
+          0.01,
+          0
+        ]
+      ],
+      "color": "#44d7c4",
+      "opacity": 0
+    },
+    {
+      "id": "guide-z",
+      "kind": "line",
+      "points": [
+        [
+          1.2000000000000002,
+          0.01,
+          -2.0784609690826525
+        ],
+        [
+          0,
+          0.01,
+          -2.0784609690826525
+        ]
+      ],
+      "color": "#6e9bff",
+      "opacity": 0
+    },
+    {
+      "id": "panel",
+      "kind": "screenRect",
+      "at": [
+        -700,
+        120
+      ],
+      "size": [
+        560,
+        620
+      ],
+      "fill": "#0f1218",
+      "stroke": "#262d3a",
+      "opacity": 0
+    },
+    {
+      "id": "title",
+      "kind": "screenText",
+      "text": "How a rotation matrix transforms a vector",
+      "at": [
+        -925,
+        460
+      ],
+      "size": 28,
+      "color": "#f3f4f6",
+      "align": "left",
+      "opacity": 1
+    },
+    {
+      "id": "math-x",
+      "kind": "math",
+      "tex": "x' = \\cos\\theta\\, x + \\sin\\theta\\, z",
+      "at": [
+        -700,
+        390
+      ],
+      "size": 28,
+      "color": "#f3f4f6",
+      "opacity": 0
+    },
+    {
+      "id": "math-z",
+      "kind": "math",
+      "tex": "z' = -\\sin\\theta\\, x + \\cos\\theta\\, z",
+      "at": [
+        -700,
+        310
+      ],
+      "size": 28,
+      "color": "#f3f4f6",
+      "opacity": 0
+    },
+    {
+      "id": "matrix-0",
+      "kind": "screenText",
+      "text": "R_y(θ) =",
+      "at": [
+        -820,
+        255
+      ],
+      "size": 24,
+      "color": "#f3f4f6",
+      "align": "left",
+      "opacity": 0
+    },
+    {
+      "id": "matrix-1",
+      "kind": "screenText",
+      "text": "[  cosθ   0   sinθ ]",
+      "at": [
+        -820,
+        210
+      ],
+      "size": 24,
+      "color": "#f3f4f6",
+      "align": "left",
+      "opacity": 0
+    },
+    {
+      "id": "matrix-2",
+      "kind": "screenText",
+      "text": "[    0    1     0  ]",
+      "at": [
+        -820,
+        170
+      ],
+      "size": 24,
+      "color": "#f3f4f6",
+      "align": "left",
+      "opacity": 0
+    },
+    {
+      "id": "matrix-3",
+      "kind": "screenText",
+      "text": "[ -sinθ   0   cosθ ]",
+      "at": [
+        -820,
+        130
+      ],
+      "size": 24,
+      "color": "#f3f4f6",
+      "align": "left",
+      "opacity": 0
+    },
+    {
+      "id": "note",
+      "kind": "screenText",
+      "text": "Rotation preserves length; only the direction changes.",
+      "at": [
+        -820,
+        -450
+      ],
+      "size": 22,
+      "color": "#7c8db5",
+      "align": "left",
+      "opacity": 0
+    },
+    {
+      "id": "check-q",
+      "kind": "screenText",
+      "text": "If the matrix only rotates,\nwhat stays the same?",
+      "at": [
+        -820,
+        320
+      ],
+      "size": 26,
+      "color": "#f3f4f6",
+      "align": "left",
+      "opacity": 0
+    },
+    {
+      "id": "check-a",
+      "kind": "screenText",
+      "text": "The length of the vector.\nOnly its direction changes.",
+      "at": [
+        -820,
+        205
+      ],
+      "size": 24,
+      "color": "#44d7c4",
+      "align": "left",
+      "opacity": 0
+    }
+  ],
+  "relations": [
+    {
+      "kind": "label",
+      "target": "axis-x",
+      "text": "x",
+      "mode": "screen",
+      "color": "#6e9bff",
+      "size": 18,
+      "revealAt": {
+        "cue": "setup",
+        "offset": 0.15
+      },
+      "offset": [
+        0,
+        0.9,
+        0
+      ],
+      "screenOffset": [
+        30,
+        30
+      ]
+    },
+    {
+      "kind": "label",
+      "target": "axis-z",
+      "text": "z",
+      "mode": "screen",
+      "color": "#44d7c4",
+      "size": 18,
+      "revealAt": {
+        "cue": "setup",
+        "offset": 0.3
+      },
+      "offset": [
+        0,
+        0.9,
+        0
+      ],
+      "screenOffset": [
+        30,
+        30
+      ]
+    },
+    {
+      "kind": "label",
+      "target": "v",
+      "text": "v",
+      "mode": "screen",
+      "color": "#e879b9",
+      "size": 18,
+      "revealAt": {
+        "cue": "basis"
+      },
+      "offset": [
+        0,
+        0.9,
+        0
+      ],
+      "screenOffset": [
+        10,
+        -40
+      ]
+    },
+    {
+      "kind": "label",
+      "target": "tip",
+      "text": "R v",
+      "mode": "screen",
+      "color": "#e879b9",
+      "size": 18,
+      "revealAt": {
+        "cue": "apply",
+        "offset": 0.6
+      },
+      "offset": [
+        0,
+        0.9,
+        0
+      ],
+      "screenOffset": [
+        50,
+        -10
+      ]
+    }
+  ],
+  "actions": [
+    {
+      "target": "axis-x",
+      "property": "opacity",
+      "at": {
+        "cue": "setup"
+      },
+      "duration": 0.5,
+      "from": 0,
+      "to": 1
+    },
+    {
+      "target": "axis-z",
+      "property": "opacity",
+      "at": {
+        "cue": "setup",
+        "offset": 0.2
+      },
+      "duration": 0.5,
+      "from": 0,
+      "to": 1
+    },
+    {
+      "target": "axis-y",
+      "property": "opacity",
+      "at": {
+        "cue": "setup",
+        "offset": 0.35
+      },
+      "duration": 0.5,
+      "from": 0,
+      "to": 1
+    },
+    {
+      "target": "origin",
+      "property": "opacity",
+      "at": {
+        "cue": "setup",
+        "offset": 0.5
+      },
+      "duration": 0.4,
+      "from": 0,
+      "to": 1
+    },
+    {
+      "target": "v",
+      "property": "opacity",
+      "at": {
+        "cue": "basis",
+        "offset": 0.1
+      },
+      "duration": 0.7,
+      "from": 0,
+      "to": 1
+    },
+    {
+      "target": "tip",
+      "property": "opacity",
+      "at": {
+        "cue": "basis",
+        "offset": 0.35
+      },
+      "duration": 0.5,
+      "from": 0,
+      "to": 1
+    },
+    {
+      "target": "orbit",
+      "property": "opacity",
+      "at": {
+        "cue": "basis",
+        "offset": 0.5
+      },
+      "duration": 0.6,
+      "from": 0,
+      "to": 1
+    },
+    {
+      "target": "rotor",
+      "property": "rotation",
+      "at": {
+        "cue": "apply"
+      },
+      "duration": 1.8,
+      "to": [
+        0,
+        1.0471975511965976,
+        0
+      ],
+      "easing": "easeInOutCubic"
+    },
+    {
+      "target": "guide-x",
+      "property": "opacity",
+      "at": {
+        "cue": "result",
+        "offset": 0.1
+      },
+      "duration": 0.6,
+      "from": 0,
+      "to": 1
+    },
+    {
+      "target": "guide-z",
+      "property": "opacity",
+      "at": {
+        "cue": "result",
+        "offset": 0.25
+      },
+      "duration": 0.6,
+      "from": 0,
+      "to": 1
+    },
+    {
+      "target": "panel",
+      "property": "opacity",
+      "at": {
+        "cue": "result",
+        "offset": 0.2
+      },
+      "duration": 0.5,
+      "from": 0,
+      "to": 0.94
+    },
+    {
+      "target": "math-x",
+      "property": "opacity",
+      "at": {
+        "cue": "result",
+        "offset": 0.4
+      },
+      "duration": 0.6,
+      "from": 0,
+      "to": 1
+    },
+    {
+      "target": "math-z",
+      "property": "opacity",
+      "at": {
+        "cue": "result",
+        "offset": 0.5
+      },
+      "duration": 0.6,
+      "from": 0,
+      "to": 1
+    },
+    {
+      "target": "matrix-0",
+      "property": "opacity",
+      "at": {
+        "cue": "formula"
+      },
+      "duration": 0.6,
+      "from": 0,
+      "to": 1
+    },
+    {
+      "target": "matrix-1",
+      "property": "opacity",
+      "at": {
+        "cue": "formula",
+        "offset": 0.12
+      },
+      "duration": 0.6,
+      "from": 0,
+      "to": 1
+    },
+    {
+      "target": "matrix-2",
+      "property": "opacity",
+      "at": {
+        "cue": "formula",
+        "offset": 0.24
+      },
+      "duration": 0.6,
+      "from": 0,
+      "to": 1
+    },
+    {
+      "target": "matrix-3",
+      "property": "opacity",
+      "at": {
+        "cue": "formula",
+        "offset": 0.36
+      },
+      "duration": 0.6,
+      "from": 0,
+      "to": 1
+    },
+    {
+      "target": "note",
+      "property": "opacity",
+      "at": {
+        "cue": "recap"
+      },
+      "duration": 0.6,
+      "from": 0,
+      "to": 1
+    },
+    {
+      "target": "math-x",
+      "property": "opacity",
+      "at": {
+        "cue": "check",
+        "offset": -0.2
+      },
+      "duration": 0.3,
+      "from": 1,
+      "to": 0
+    },
+    {
+      "target": "math-z",
+      "property": "opacity",
+      "at": {
+        "cue": "check",
+        "offset": -0.2
+      },
+      "duration": 0.3,
+      "from": 1,
+      "to": 0
+    },
+    {
+      "target": "matrix-0",
+      "property": "opacity",
+      "at": {
+        "cue": "check",
+        "offset": -0.2
+      },
+      "duration": 0.3,
+      "from": 1,
+      "to": 0
+    },
+    {
+      "target": "matrix-1",
+      "property": "opacity",
+      "at": {
+        "cue": "check",
+        "offset": -0.2
+      },
+      "duration": 0.3,
+      "from": 1,
+      "to": 0
+    },
+    {
+      "target": "matrix-2",
+      "property": "opacity",
+      "at": {
+        "cue": "check",
+        "offset": -0.2
+      },
+      "duration": 0.3,
+      "from": 1,
+      "to": 0
+    },
+    {
+      "target": "matrix-3",
+      "property": "opacity",
+      "at": {
+        "cue": "check",
+        "offset": -0.2
+      },
+      "duration": 0.3,
+      "from": 1,
+      "to": 0
+    },
+    {
+      "target": "check-q",
+      "property": "opacity",
+      "at": {
+        "cue": "check"
+      },
+      "duration": 0.6,
+      "from": 0,
+      "to": 1
+    },
+    {
+      "target": "check-a",
+      "property": "opacity",
+      "at": {
+        "cue": "check",
+        "offset": 2.2
+      },
+      "duration": 0.6,
+      "from": 0,
+      "to": 1
+    }
+  ]
+}
