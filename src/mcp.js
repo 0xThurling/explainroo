@@ -209,9 +209,12 @@ mcp.registerTool('explainroo_export', {
 
 mcp.registerTool('explainroo_live', {
   description: 'Start the live canvas player and return its URL. Preview is the product; no MP4 is rendered.',
-  inputSchema: { project: z.string(), port: z.number().optional() },
-}, async ({ project, port }) => {
-  try { return text(await startLive(project, port ?? 4400)); }
+  inputSchema: { project: z.string(), port: z.number().optional(), spec: z.object({}).passthrough().optional() },
+}, async ({ project, port, spec }) => {
+  try {
+    if (spec) writeProject(spec, project);
+    return text(await startLive(project, port ?? 4400));
+  }
   catch (error) { return fail(error.message); }
 });
 

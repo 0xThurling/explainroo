@@ -42,7 +42,7 @@ export const COMMAND_HELP = {
   compose: {
     usage: 'compose <spec.json> --out <project>',
     about: 'Write script.md and scenes.js from a semantic explanation spec. The compiler chooses layout, persistent elements, and cue markers; edit the spec, not the generated scene code.',
-    options: [['--out <dir>', 'the project folder to write']],
+    options: [['--out <dir>', 'the project folder to write'], ['--watch', 'recompile when the spec changes']],
     example: 'compose specs/attention.json --out videos/attention',
   },
   compose3d: {
@@ -54,14 +54,14 @@ export const COMMAND_HELP = {
   preview: {
     usage: 'preview [project] [options]',
     about: 'Opens a live preview in your browser that reloads when you save.',
-    options: [['--port <n>', 'the port, 4400 by default'], SIZE, WATERMARK, LANG],
-    example: 'preview videos/how-dns-works',
+    options: [['--port <n>', 'the port, 4400 by default'], ['--spec <file>', 'compile a semantic spec before starting'], SIZE, WATERMARK, LANG],
+    example: 'preview videos/how-dns-works --spec specs/how-dns-works.json',
   },
   live: {
     usage: 'live [project] [options]',
     about: 'The live-only workflow: opens the canvas engine and audio clock in your browser, with no MP4 render. Same engine as preview; use export for a shareable web player.',
-    options: [['--port <n>', 'the port, 4400 by default'], SIZE, WATERMARK, LANG],
-    example: 'live videos/how-dns-works',
+    options: [['--port <n>', 'the port, 4400 by default'], ['--spec <file>', 'compile a semantic spec before starting'], SIZE, WATERMARK, LANG],
+    example: 'live videos/how-dns-works --spec specs/how-dns-works.json',
   },
   still: {
     usage: 'still [project] [time…] [options], or still <video.mp4> [seconds…]',

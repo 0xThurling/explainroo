@@ -973,9 +973,25 @@ async function composeProject(file, flags, log) {
   const spec = JSON.parse(fs.readFileSync(file, 'utf8'));
   const out = textFlag(flags, 'out') || spec.project;
   if (!out) throw new ProjectError('compose: pass --out <project> or set "project" in the spec');
-  const result = writeProject(spec, out);
+  let result = writeProject(spec, out);
   log(`composed ${result.dir}`);
   log(`next: explainroo live ${path.relative(process.cwd(), result.dir) || result.dir}`);
+  if (flags.watch) {
+    log(`watching ${file}`);
+    let timer = null;
+    fs.watch(file, () => {
+      clearTimeout(timer);
+      timer = setTimeout(() => {
+        try {
+          result = writeProject(JSON.parse(fs.readFileSync(file, 'utf8')), out);
+          log(`recomposed ${result.dir}`);
+        } catch (error) {
+          log(`compose error: ${error.message}`);
+        }
+      }, 150);
+    });
+    await new Promise(() => {});
+  }
   return 0;
 }
 
@@ -990,6 +1006,13 @@ async function compose3dProject(file, flags, log) {
 }
 
 async function preview(dir, flags, log) {
+  if (flags.spec) {
+    const specFile = textFlag(flags, 'spec');
+    const spec = JSON.parse(fs.readFileSync(specFile, 'utf8'));
+    const result = writeProject(spec, dir || spec.project);
+    dir = result.dir;
+    log(`composed ${result.dir}`);
+  }
   let project = loadProject(dir, runOverrides(flags));
   let { timeline } = await prepare(project, { log });
   let state = makeState(project, timeline);

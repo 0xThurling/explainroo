@@ -67,8 +67,12 @@ renders an MP4.
 
 ## Included live example
 
-`examples/csharp-inheritance` is a six-scene C# explainer with code,
-`virtual`/`override`, abstract members, and polymorphism.
+`examples/csharp-inheritance` is a generated C# explainer with code,
+`virtual`/`override`, abstract members, polymorphism, and a worked recap.
+
+`examples/https-password` is a generated HTTPS explainer with persistent
+browser/server entities, certificate identity, session keys, ciphertext, and
+the limits of transport security.
 
 `examples/attention` is a clean 2D attention explainer: token row, query,
 score bars, native math, word-timed reveals, music, and captions.

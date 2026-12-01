@@ -1,0 +1,235 @@
+{
+  "title": "How HTTPS protects a password",
+  "summary": "What HTTPS protects on the wire, what the certificate proves, and what the server can still see.",
+  "audience": "a curious adult who uses websites but has not studied networking",
+  "prerequisites": [
+    "HTTP request",
+    "public-key cryptography"
+  ],
+  "misconceptions": [
+    "HTTPS hides the password from the server",
+    "a padlock proves the site is honest",
+    "encryption alone proves who the server is"
+  ],
+  "theme": "studio",
+  "size": "16:9",
+  "voice": "af_heart",
+  "entities": [
+    {
+      "id": "browser",
+      "label": "Browser",
+      "detail": "the client",
+      "color": "blue"
+    },
+    {
+      "id": "cert",
+      "label": "Certificate",
+      "detail": "CA signature + hostname",
+      "color": "yellow"
+    },
+    {
+      "id": "session",
+      "label": "Session key",
+      "detail": "shared secret",
+      "color": "pink"
+    },
+    {
+      "id": "cipher",
+      "label": "Ciphertext",
+      "detail": "password + auth tag",
+      "color": "purple"
+    },
+    {
+      "id": "server",
+      "label": "Server",
+      "detail": "owns the account",
+      "color": "green"
+    }
+  ],
+  "beats": [
+    {
+      "id": "problem",
+      "claim": "Plain HTTP exposes the request to the path.",
+      "narration": "Sending a password over plain HTTP is like writing it on a postcard. Every network hop can read it.",
+      "visual": {
+        "kind": "compare",
+        "title": "The problem with HTTP",
+        "left": {
+          "title": "HTTP",
+          "points": [
+            "password in plain text",
+            "any hop can read it"
+          ]
+        },
+        "right": {
+          "title": "HTTPS",
+          "points": [
+            "encrypted payload",
+            "server identity checked"
+          ]
+        }
+      }
+    },
+    {
+      "id": "identity",
+      "claim": "HTTPS starts by verifying the server's identity.",
+      "narration": "HTTPS begins with identity. The server presents a certificate, and the browser checks its signature and the hostname.",
+      "visual": {
+        "kind": "flow",
+        "title": "Identity before secrets",
+        "visible": [
+          "browser",
+          "cert",
+          "server"
+        ],
+        "edges": [
+          {
+            "from": "server",
+            "to": "cert",
+            "label": "presents"
+          },
+          {
+            "from": "browser",
+            "to": "cert",
+            "label": "verifies"
+          }
+        ],
+        "focus": [
+          "cert"
+        ],
+        "caption": "the certificate proves the key belongs to this host"
+      }
+    },
+    {
+      "id": "keys",
+      "claim": "Both sides derive a session key that never travels.",
+      "narration": "Next they agree on a session key. Each side contributes to it, but the finished key is never sent across the network.",
+      "visual": {
+        "kind": "flow",
+        "title": "Agree on a session key",
+        "visible": [
+          "browser",
+          "server",
+          "session"
+        ],
+        "edges": [
+          {
+            "from": "browser",
+            "to": "session",
+            "label": "contributes"
+          },
+          {
+            "from": "server",
+            "to": "session",
+            "label": "contributes"
+          }
+        ],
+        "focus": [
+          "session"
+        ],
+        "caption": "a shared secret, not a transmitted password"
+      }
+    },
+    {
+      "id": "encrypt",
+      "claim": "The browser encrypts the request with the session key.",
+      "narration": "The browser encrypts the request with that key. The password becomes ciphertext, and an authentication tag is attached.",
+      "visual": {
+        "kind": "flow",
+        "title": "Encrypt the request",
+        "visible": [
+          "browser",
+          "server",
+          "cipher"
+        ],
+        "edges": [
+          {
+            "from": "browser",
+            "to": "cipher",
+            "label": "encrypts"
+          },
+          {
+            "from": "cipher",
+            "to": "server",
+            "label": "sends"
+          }
+        ],
+        "focus": [
+          "cipher"
+        ],
+        "caption": "the password is not plain text on the wire"
+      }
+    },
+    {
+      "id": "decrypt",
+      "claim": "The server decrypts, then still hashes the password.",
+      "narration": "Only the server can decrypt the request. The password exists inside the server, which should still hash it before storing it.",
+      "visual": {
+        "kind": "flow",
+        "title": "At the server",
+        "visible": [
+          "server",
+          "cipher"
+        ],
+        "edges": [
+          {
+            "from": "cipher",
+            "to": "server",
+            "label": "decrypts"
+          }
+        ],
+        "focus": [
+          "server"
+        ],
+        "caption": "HTTPS protects transit; the server still sees the password"
+      }
+    },
+    {
+      "id": "integrity",
+      "claim": "The authentication tag detects changes in transit.",
+      "narration": "The tag proves the request was not changed in transit. It does not prove the site is honest.",
+      "visual": {
+        "kind": "flow",
+        "title": "Tamper detection",
+        "visible": [
+          "browser",
+          "cipher",
+          "server"
+        ],
+        "edges": [
+          {
+            "from": "browser",
+            "to": "cipher",
+            "label": "sends"
+          },
+          {
+            "from": "cipher",
+            "to": "server",
+            "label": "checks tag"
+          }
+        ],
+        "focus": [
+          "cipher"
+        ],
+        "caption": "integrity is not the same as trustworthiness"
+      }
+    },
+    {
+      "id": "summary",
+      "claim": "HTTPS protects the wire, not the server from you.",
+      "narration": "So HTTPS protects the wire, verifies the server, and detects tampering. It does not hide the password from the server, and a padlock does not prove the site is honest.",
+      "visual": {
+        "kind": "takeaways",
+        "title": "What HTTPS does and does not do",
+        "caption": "What does the certificate prove? Identity, not honesty.",
+        "items": [
+          "It encrypts the request on the network.",
+          "It verifies the server's identity.",
+          "It detects changes in transit.",
+          "The server still sees the password.",
+          "A padlock is not a trust rating."
+        ]
+      }
+    }
+  ]
+}
