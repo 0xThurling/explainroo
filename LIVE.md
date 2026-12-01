@@ -19,11 +19,24 @@ audio clock, supports scrubbing and scene jumps, and reloads when `script.md`,
 ## Share a player
 
 ```bash
-node bin/explainroo.js export examples/how-dns-works
+node bin/explainroo.js export examples/attention
 ```
 
 This writes `out/player/`, a self-contained static canvas player with fonts,
-audio, and subtitles. It needs no server and no video file.
+audio, and subtitles. It needs no server and no video file. Serve the folder
+over HTTP; opening `index.html` from disk does not work.
+
+Export needs `ffmpeg` for the audio mix. If it is not on PATH:
+
+```bash
+EXPLAINROO_FFMPEG=/path/to/ffmpeg node bin/explainroo.js export examples/attention
+```
+
+## Included live example
+
+`examples/attention` is a clean 2D attention explainer in the explainroo scene
+API: token row, query, score bars, native math, word-timed reveals, music, and
+captions. `examples/how-dns-works` is the upstream long-form example.
 
 ## What is still here
 
