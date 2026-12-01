@@ -39,6 +39,18 @@ export const COMMAND_HELP = {
     options: [['--size <size>', 'the timings of a size whose block in "sizes" sets its own pace'], LANG, JSON_OUT],
     example: 'words videos/how-dns-works intro resolver',
   },
+  compose: {
+    usage: 'compose <spec.json> --out <project>',
+    about: 'Write script.md and scenes.js from a semantic explanation spec. The compiler chooses layout, persistent elements, and cue markers; edit the spec, not the generated scene code.',
+    options: [['--out <dir>', 'the project folder to write']],
+    example: 'compose specs/attention.json --out videos/attention',
+  },
+  compose3d: {
+    usage: 'compose3d <spec.json> --out <document.json>',
+    about: 'Write a Three.js motion document from the same semantic explanation spec. Use the motion CLI to validate and preview it.',
+    options: [['--out <file>', 'the motion document to write']],
+    example: 'compose3d specs/attention.json --out documents/attention-3d.json',
+  },
   preview: {
     usage: 'preview [project] [options]',
     about: 'Opens a live preview in your browser that reloads when you save.',

@@ -6,6 +6,8 @@ import { fileURLToPath } from 'node:url';
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js';
 import * as z from 'zod/v4';
+import { writeProject } from './compose.js';
+import { writeDocument } from './compose3d.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const CLI = path.join(ROOT, 'bin', 'explainroo.js');
@@ -78,6 +80,27 @@ async function startLive(project, port = 4400) {
 }
 
 const mcp = new McpServer({ name: 'explainroo-live', version: '0.1.0' });
+
+mcp.registerTool('explainroo_compose', {
+  description: 'Compile a semantic explanation spec into script.md + scenes.js. The compiler owns layout and cue markers.',
+  inputSchema: {
+    spec: z.object({}).passthrough().describe('Explanation spec with title and beats'),
+    project: z.string().optional(),
+  },
+}, async ({ spec, project }) => {
+  try {
+    const result = writeProject(spec, project);
+    return text({ project: result.dir, script: result.script, scenes: result.scenes });
+  } catch (error) { return fail(error.message); }
+});
+
+mcp.registerTool('explainroo_compose3d', {
+  description: 'Compile a semantic explanation spec into a Three.js motion document.',
+  inputSchema: { spec: z.object({}).passthrough(), out: z.string() },
+}, async ({ spec, out }) => {
+  try { return text({ document: writeDocument(spec, out) }); }
+  catch (error) { return fail(error.message); }
+});
 
 mcp.registerTool('explainroo_docs', {
   description: 'Print explainroo documentation for one topic, or list the topics.',

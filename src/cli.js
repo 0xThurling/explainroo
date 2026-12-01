@@ -42,6 +42,8 @@ import { applyCut, formatCut, writeCut } from './cut.js';
 import { videoSheet, videoStills } from './video-frames.js';
 import { LIKENESS_FLAGS, avatarList, consentRule, formatAvatars, formatPresenter, makePresenter } from './presenter.js';
 import { addFormat, addPlan, findFormat, formatAdded, formatEntry, formatList, formatPlan, listFormats, startFromFormat } from './formats.js';
+import { writeProject } from './compose.js';
+import { writeDocument } from './compose3d.js';
 
 // Paid voices that can list what a key may use, each with its own flag.
 const LISTS_VOICES = CONNECTORS.filter((c) => c.voices);
@@ -64,6 +66,8 @@ Make a video
                         the narration of a size whose block in "sizes" sets its own pace). --estimate
                         prints how long the video will be about from the script, and makes nothing
   words [project] [scenes]  each spoken word of the scenes named, or of all, with its start time, for choosing cues
+  compose <spec.json>    write script.md and scenes.js from a semantic explanation spec (--out dir)
+  compose3d <spec.json>  write a Three.js motion document from the same spec (--out file)
   preview [project]     live preview in your browser, reloads on save (--port, --size, --no-watermark)
   live [project]        live-only workflow: same engine as preview, no MP4 render
   still [project] [t…]  PNG stills: "12.5", "scene", "scene@2.4" (default: end of every scene; --size,
@@ -366,6 +370,8 @@ export async function main(argv) {
         print(formatWords(r), r);
         return 0;
       }
+      case 'compose': return await composeProject(pos[0], flags, log);
+      case 'compose3d': return await compose3dProject(pos[0], flags, log);
       case 'preview': return await preview(pos[0], flags, log);
       case 'live': return await preview(pos[0], flags, log);
       case 'still': {
@@ -959,6 +965,27 @@ function formats(pos, flags, print) {
   }
   const list = listFormats().map(formatEntry);
   print(formatList(list), { formats: list });
+  return 0;
+}
+
+async function composeProject(file, flags, log) {
+  if (!file) throw new ProjectError('usage: explainroo compose <spec.json> --out <project>');
+  const spec = JSON.parse(fs.readFileSync(file, 'utf8'));
+  const out = textFlag(flags, 'out') || spec.project;
+  if (!out) throw new ProjectError('compose: pass --out <project> or set "project" in the spec');
+  const result = writeProject(spec, out);
+  log(`composed ${result.dir}`);
+  log(`next: explainroo live ${path.relative(process.cwd(), result.dir) || result.dir}`);
+  return 0;
+}
+
+async function compose3dProject(file, flags, log) {
+  if (!file) throw new ProjectError('usage: explainroo compose3d <spec.json> --out <document.json>');
+  const spec = JSON.parse(fs.readFileSync(file, 'utf8'));
+  const out = textFlag(flags, 'out') || spec.project3d;
+  if (!out) throw new ProjectError('compose3d: pass --out <document.json> or set "project3d" in the spec');
+  const result = writeDocument(spec, out);
+  log(`composed 3D document ${result}`);
   return 0;
 }
 

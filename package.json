@@ -63,7 +63,9 @@
     "build:fonts": "node scripts/fetch-fonts.mjs",
     "live": "node bin/explainroo.js preview",
     "player": "node bin/explainroo.js export",
-    "mcp": "node src/mcp.js"
+    "mcp": "node src/mcp.js",
+    "compose": "node bin/explainroo.js compose",
+    "compose3d": "node bin/explainroo.js compose3d"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.32.2",

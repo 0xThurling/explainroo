@@ -3,6 +3,22 @@
 This fork keeps explainroo's deterministic canvas engine but treats the browser
 player as the product. No MP4 is required.
 
+## Generate from a spec
+
+Write a small semantic explanation and compile it into the project:
+
+```bash
+node bin/explainroo.js compose specs/csharp-inheritance.json --out videos/csharp-inheritance
+node bin/explainroo.js live videos/csharp-inheritance --port 4404
+```
+
+`compose` owns layout, type scale, focus, persistent elements, and cue
+markers. `compose3d` writes the same beats as a Three.js motion document:
+
+```bash
+node bin/explainroo.js compose3d specs/csharp-inheritance.json --out /tmp/csharp-3d.json
+```
+
 ## Run a project
 
 ```bash

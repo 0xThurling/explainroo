@@ -1,0 +1,126 @@
+{
+  "title": "How C# inheritance works",
+  "summary": "What inheritance is for, how derived classes reuse and specialize a base class, and how virtual dispatch changes the call.",
+  "theme": "studio",
+  "size": "16:9",
+  "voice": "af_heart",
+  "beats": [
+    {
+      "id": "classes",
+      "claim": "A class bundles state and behavior.",
+      "narration": "A class is a blueprint for an object. It bundles state, like a name and age, with behavior, like a Speak method.",
+      "visual": {
+        "kind": "concept",
+        "title": "Start with a class",
+        "nodes": [{"id": "animal", "label": "Animal", "detail": "Name · Age · Speak()", "color": "blue"}],
+        "focus": ["animal"],
+        "caption": "state + behavior in one type"
+      }
+    },
+    {
+      "id": "derived",
+      "claim": "A derived class reuses and specializes a base class.",
+      "narration": "A derived class names a base class after a colon. Dog : Animal means Dog inherits Animal's accessible members instead of repeating them.",
+      "visual": {
+        "kind": "flow",
+        "title": "Reuse through derivation",
+        "nodes": [
+          {"id": "animal", "label": "Animal", "detail": "Name · Age · Speak()"},
+          {"id": "dog", "label": "Dog : Animal", "detail": "adds Bark()"}
+        ],
+        "edges": [{"from": "animal", "to": "dog", "label": "inherits"}],
+        "focus": ["dog"],
+        "caption": "the derived type adds to the base"
+      }
+    },
+    {
+      "id": "isa",
+      "claim": "A Dog is an Animal, but not every Animal is a Dog.",
+      "narration": "This is an is-a relationship. A Dog is an Animal, so code that needs an Animal can accept a Dog. Not every Animal is a Dog, though.",
+      "visual": {
+        "kind": "compare",
+        "title": "What is-a actually means",
+        "left": {"title": "Animal", "points": ["a general type", "shared behavior"]},
+        "right": {"title": "Dog", "points": ["a more specific type", "adds Bark()"]}
+      }
+    },
+    {
+      "id": "override",
+      "claim": "virtual lets a derived class replace a method body.",
+      "narration": "Mark the base method virtual. The derived class uses override to replace its body while keeping the same signature.",
+      "visual": {
+        "kind": "code",
+        "title": "virtual and override",
+        "language": "cs",
+        "file": "animals.cs",
+        "highlight": [3, 10],
+        "code": "class Animal\n{\n    public virtual void Speak() =>\n        Console.WriteLine(\"...\");\n}\n\nclass Dog : Animal\n{\n    public override void Speak() =>\n        Console.WriteLine(\"Woof\");\n}",
+        "caption": "same call, different behavior"
+      }
+    },
+    {
+      "id": "basecall",
+      "claim": "base reaches the base implementation.",
+      "narration": "A derived override can still call the base version with {base.Speak|base speak}. That lets Dog keep the shared behavior and add its own.",
+      "visual": {
+        "kind": "code",
+        "title": "reuse the base body",
+        "language": "cs",
+        "file": "animals.cs",
+        "highlight": [3],
+        "code": "public override void Speak()\n{\n    base.Speak();\n    Console.WriteLine(\"Woof\");\n}",
+        "caption": "run the base, then specialize"
+      }
+    },
+    {
+      "id": "abstract",
+      "claim": "abstract members are a contract.",
+      "narration": "An abstract member has no body. Every concrete derived class must provide one, so the base can require behavior without choosing it.",
+      "visual": {
+        "kind": "code",
+        "title": "abstract members",
+        "language": "cs",
+        "file": "shapes.cs",
+        "highlight": [3],
+        "code": "abstract class Shape\n{\n    public abstract double Area();\n}\n\nclass Circle : Shape\n{\n    public override double Area() =>\n        Math.PI * r * r;\n}",
+        "caption": "the base defines the contract, the derived class supplies the body"
+      }
+    },
+    {
+      "id": "polymorphism",
+      "claim": "A base reference can call a derived override.",
+      "narration": "A variable of type Animal can point to a Dog. At runtime, the virtual call reaches {Dog.Speak|Dog speak} and prints Woof. That is polymorphism.",
+      "visual": {
+        "kind": "flow",
+        "title": "polymorphism",
+        "nodes": [
+          {"id": "ref", "label": "Animal a", "detail": "compile-time type"},
+          {"id": "obj", "label": "new Dog()", "detail": "runtime object"},
+          {"id": "call", "label": "a.Speak()", "detail": "prints Woof"}
+        ],
+        "edges": [
+          {"from": "ref", "to": "obj", "label": "points to"},
+          {"from": "obj", "to": "call", "label": "dispatches to"}
+        ],
+        "focus": ["call"],
+        "caption": "the object decides which override runs"
+      }
+    },
+    {
+      "id": "summary",
+      "claim": "Use inheritance for an is-a relationship.",
+      "narration": "So use inheritance when a derived type really is a base type. Override virtual or abstract members deliberately, call base when you need the shared body, and prefer composition when the relationship is has-a.",
+      "visual": {
+        "kind": "takeaways",
+        "title": "Remember",
+        "items": [
+          "A derived class reuses an accessible base class.",
+          "A Dog is an Animal; not every Animal is a Dog.",
+          "virtual and override enable polymorphism.",
+          "abstract forces a derived implementation.",
+          "Prefer composition for has-a."
+        ]
+      }
+    }
+  ]
+}
