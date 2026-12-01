@@ -68,12 +68,13 @@ export function compose3d(spec) {
         text: node.label ?? node.id, offset: [0, 1.1, 0], color: color(node.color, 'accent'),
         size: 20, revealAt: cue,
       });
+      local.push(`${id}_${node.id}_label`);
       if (node.detail) {
-        doc.objects.push({
+        const detail = add({
           id: `${id}_${node.id}_detail`, kind: 'screenText', text: node.detail,
           at: [-820, -360], size: 22, color: '#9aa1ab', opacity: 0, align: 'left',
         });
-        reveal(`${id}_${node.id}_detail`, 0.2);
+        reveal(detail.id, 0.2);
       }
     } else if (visual.kind === 'flow') {
       const n = nodes.length;
@@ -90,6 +91,7 @@ export function compose3d(spec) {
           text: node.label ?? node.id, offset: [0, 0.95, 0],
           color: color(node.color, 'ink'), size: 18, revealAt: { cue: id, offset: 0.15 + i * 0.1 },
         });
+        local.push(`${id}_${node.id}_label`);
         if (i < n - 1) {
           const next = nodes[i + 1];
           const nx = (i + 1 - (n - 1) / 2) * gap;
@@ -114,12 +116,13 @@ export function compose3d(spec) {
           text: side.title, offset: [0, 0.95, 0], color: i ? '#44d7c4' : '#6e9bff',
           size: 20, revealAt: { cue: id, offset: i * 0.15 },
         });
+        local.push(`${id}_side_${i}_label`);
         if (side.points?.length) {
-          doc.objects.push({
-            id: `${id}_side_${i}_points`, kind: 'screenText', text: side.points.join('\\n'),
+          const points = add({
+            id: `${id}_side_${i}_points`, kind: 'screenText', text: side.points.join('\n'),
             at: i ? [320, 120] : [-820, 120], size: 20, color: '#9aa1ab', opacity: 0, align: 'left',
           });
-          reveal(`${id}_side_${i}_points`, 0.25 + i * 0.15);
+          reveal(points.id, 0.25 + i * 0.15);
         }
       });
     } else if (visual.kind === 'math') {
@@ -133,7 +136,7 @@ export function compose3d(spec) {
       reveal(`${id}_code`, 0.2);
     } else if (visual.kind === 'takeaways') {
       add({
-        id: `${id}_list`, kind: 'screenText', text: (visual.items ?? []).join('\\n'),
+        id: `${id}_list`, kind: 'screenText', text: (visual.items ?? []).join('\n'),
         at: [-820, 350], size: 24, color: '#f3f4f6', opacity: 0, align: 'left',
       });
       reveal(`${id}_list`, 0.2);
