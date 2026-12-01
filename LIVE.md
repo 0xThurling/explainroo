@@ -32,6 +32,23 @@ Export needs `ffmpeg` for the audio mix. If it is not on PATH:
 EXPLAINROO_FFMPEG=/path/to/ffmpeg node bin/explainroo.js export examples/attention
 ```
 
+## MCP
+
+The fork includes a stdio MCP server at `src/mcp.js`:
+
+```bash
+node src/mcp.js
+```
+
+Tools: `explainroo_init`, `explainroo_docs`, `explainroo_read_project`,
+`explainroo_voice`, `explainroo_words`, `explainroo_check`,
+`explainroo_still`, `explainroo_export`, `explainroo_live`,
+`explainroo_live_status`, and `explainroo_stop`.
+
+`explainroo_live` starts the preview and returns its URL; `explainroo_stop`
+shuts it down. `explainroo_export` writes the static player. No MCP tool
+renders an MP4.
+
 ## Included live example
 
 `examples/attention` is a clean 2D attention explainer in the explainroo scene
