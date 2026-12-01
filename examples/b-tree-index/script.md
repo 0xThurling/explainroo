@@ -29,5 +29,8 @@ With a few hundred children per page, four levels address billions of rows. [#de
 ## check
 Before the recap, [#check-focus] why does a B-tree stay shallow even as the table grows?
 
+## caveat
+This picture is simplified. [#caveat-focus] Real pages hold many more keys, writes split and merge pages, and every index adds space and write cost.
+
 ## recap
 An index makes reads cheap because the tree is wide, sorted, and balanced. [#recap-focus] The cost is extra space and extra work on every insert, update, and delete.

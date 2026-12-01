@@ -4,7 +4,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
-const KINDS = new Set(['concept', 'flow', 'compare', 'code', 'bars', 'math', 'takeaways', 'check', 'memory', 'trace', 'graph', 'timeline', 'state-machine', 'tree', 'transform', 'before-after', 'line-chart', 'number', 'table', 'definition', 'annotated']);
+const KINDS = new Set(['concept', 'flow', 'compare', 'code', 'bars', 'math', 'takeaways', 'check', 'memory', 'trace', 'graph', 'timeline', 'state-machine', 'tree', 'transform', 'before-after', 'line-chart', 'number', 'table', 'definition', 'annotated', 'caveat']);
 const COLORS = new Set(['blue', 'green', 'yellow', 'pink', 'purple', 'accent', 'muted', 'ink']);
 
 function slug(value) {
@@ -26,9 +26,9 @@ function entityMap(spec) {
 
 function nodesFor(spec, visual) {
   const map = entityMap(spec);
-  const ids = visual.visible ?? (visual.nodes ?? []).map(node => node.id ?? node);
-  return ids.map(id => {
-    const node = typeof id === 'string' ? { id } : id;
+  const entries = visual.visible ?? (visual.nodes ?? []);
+  return entries.map(entry => {
+    const node = typeof entry === 'string' ? { id: entry } : entry;
     return { ...(map.get(node.id) ?? {}), ...node };
   });
 }
@@ -87,8 +87,12 @@ function flow(spec, beat, sceneId, focusAt, previousVisible) {
   const visible = new Set(nodes.map(node => node.id));
   let code = `    const {left, top, w, h} = s.safe;\n`;
   code += `    s.text(${js(beat.visual.title ?? beat.claim)}, { x: s.cx, y: top + 44, size: 34, color: 'muted', align: 'center', at: -1 });\n`;
-  code += `    const xs = s.row(${n}, { width: w * 0.88 });\n`;
-  code += `    const bw = Math.min(250, (w * 0.88) / ${n + 0.2});\n`;
+  // Keep a flow in a centred band instead of pinning two boxes to the frame
+  // edges. Slots stay stable when later beats persist the same entities.
+  code += `    const span = Math.min(w * 0.82, ${Math.max(0, n - 1)} * 420);\n`;
+  code += `    const step = ${n} > 1 ? span / ${Math.max(1, n - 1)} : 0;\n`;
+  code += `    const xs = Array.from({ length: ${n} }, (_, i) => s.cx + (i - ${(n - 1) / 2}) * step);\n`;
+  code += `    const bw = ${n} > 1 ? Math.min(240, step * 0.72) : Math.min(340, w * 0.4);\n`;
   code += `    const by = top + h * 0.46;\n`;
   nodes.forEach((node, i) => {
     const slot = slots.get(node.id) ?? i;
@@ -101,7 +105,8 @@ function flow(spec, beat, sceneId, focusAt, previousVisible) {
     const fromSlot = slots.get(edge.from) ?? 0;
     const toSlot = slots.get(edge.to) ?? 0;
     const bend = edge.bend ?? (Math.abs(toSlot - fromSlot) > 1 ? -0.9 : 0);
-    code += `    s.arrow(${js(edge.from)}, ${js(edge.to)}, { at: ${js(focusAt)}, bend: ${bend}, label: ${js(edge.label ?? '')}, labelSide: 'above', labelOffset: 34, labelSize: 26, color: 'muted', width: 4 });\n`;
+    const longLabel = String(edge.label ?? '').length >= 9;
+    code += `    s.arrow(${js(edge.from)}, ${js(edge.to)}, { at: ${js(focusAt)}, bend: ${bend}, label: ${js(edge.label ?? '')}, labelSide: 'above', labelOffset: ${longLabel ? 104 : 34}, labelSize: 26, color: 'muted', width: 4 });\n`;
   });
   for (const id of focus) code += `    s.annotate(${js(id)}, { type: ${js(beat.visual.annotation ?? 'underline')}, color: 'accent', padding: 18, at: ${js(focusAt)} });\n`;
   if (beat.visual.camera === 'focus' && focus[0]) code += `    s.focus(${js(focus[0])}, { at: 0.3 });\n`;
@@ -153,11 +158,24 @@ function mathScene(beat, focusAt) {
   return code;
 }
 
+function caveatScene(beat, focusAt) {
+  const v = beat.visual;
+  let code = `    const {top, w, h} = s.safe;\n`;
+  code += `    s.text(${js(v.title ?? 'What this does not mean')}, { x: s.cx, y: top + 44, size: 34, color: 'muted', align: 'center', at: -1 });\n`;
+  code += `    s.icon(${js(v.icon ?? 'triangle-alert')}, { x: s.cx, y: top + h * 0.25, size: 64, color: 'yellow', at: -1 });\n`;
+  code += `    s.text(${js(v.heading ?? beat.claim)}, { x: s.cx, y: top + h * 0.37, size: 46, align: 'center', at: 0 });\n`;
+  if (v.items?.length) code += `    s.list(${js(v.items)}, { x: s.cx - w * 0.3, y: top + h * 0.48, size: 32, width: w * 0.6, bullet: 'dash', bulletColor: 'yellow', stagger: 0.8, at: 0.4 });\n`;
+  if (v.caption) code += `    s.note(${js(v.caption)}, { x: s.cx, y: top + h * 0.86, size: 28, at: ${js(focusAt)} });\n`;
+  return code;
+}
+
 function checkScene(beat, focusAt) {
   const visual = beat.visual;
   let code = `    const {top, h} = s.safe;\n`;
   code += `    s.text(${js(visual.title ?? 'Check yourself')}, { x: s.cx, y: top + 80, size: 36, color: 'muted', align: 'center', at: -1 });\n`;
-  code += `    s.text(${js(visual.question ?? beat.narration)}, { x: s.cx, y: top + h * 0.4, size: 48, align: 'center', at: 0 });\n`;
+  code += `    s.text(${js(visual.question ?? beat.narration)}, { id: 'check-question', x: s.cx, y: top + h * 0.4, size: 48, align: 'center', at: 0 });\n`;
+  code += `    s.annotate('check-question', { type: 'underline', color: 'accent', padding: 18, at: 0.6 });\n`;
+  code += `    s.text('answer', { x: s.cx - Math.min(450, s.safe.w * 0.31), y: top + h * 0.7 - 92, size: 24, color: 'green', align: 'left', at: ${js(focusAt)} });\n`;
   code += `    s.box(${js(visual.answer ?? '')}, { x: s.cx, y: top + h * 0.7, w: Math.min(900, s.safe.w * 0.62), h: 150, size: 38, color: 'green', at: ${js(focusAt)}, enter: 'pop' });\n`;
   return code;
 }
@@ -165,7 +183,7 @@ function checkScene(beat, focusAt) {
 function takeawaysScene(beat, focusAt) {
   const visual = beat.visual;
   let code = `    s.text(${js(visual.title ?? beat.claim)}, { x: s.cx, y: s.safe.top + 60, size: 50, align: 'center', at: -1 });\n`;
-  code += `    s.list(${js(visual.items ?? [])}, { x: s.safe.left + s.safe.w * 0.12, y: s.safe.top + s.safe.h * 0.28, size: 38, width: s.safe.w * 0.76, bullet: 'check', bulletColor: 'green', stagger: 1.2, at: 0.4 });\n`;
+  code += `    s.list(${js(visual.items ?? [])}, { x: s.safe.left + s.safe.w * 0.12, y: s.safe.top + s.safe.h * 0.28, size: 38, width: s.safe.w * 0.76, bullet: 'number', bulletColor: 'accent', stagger: 1.2, at: 0.4 });\n`;
   if (visual.caption) code += `    s.note(${js(visual.caption)}, { x: s.cx, y: s.safe.top + s.safe.h * 0.82, size: 28, at: ${js(focusAt)} });\n`;
   return code;
 }
@@ -185,11 +203,21 @@ function memoryScene(beat, focusAt) {
   code += `    s.text(${js(v.title ?? beat.claim)}, { x: s.cx, y: top + 44, size: 34, color: 'muted', align: 'center', at: -1 });\n`;
   objects.forEach((object, i) => {
     const at = i === 0 ? -1 : i * 0.12;
-    code += `    s.box(${js(object.label ?? object.id)}, { id: ${js(object.id)}, x: ${xs[i]}, y: top + h * 0.33, w: ${slot}, h: 88, size: 34, color: ${js(color(object.color, 'blue'))}, at: ${at} });\n`;
-    (object.fields ?? []).forEach((field, f) => {
-      const text = typeof field === 'string' ? field : `${field.name}: ${field.value}`;
-      code += `    s.text(${js(text)}, { x: ${xs[i]}, y: top + h * 0.33 + 80 + ${f} * 36, size: 24, color: 'ink', align: 'center', at: ${i === 0 ? -1 : at + 0.12} });\n`;
-    });
+    const fields = object.fields ?? [];
+    const cardBottom = 'top + h * 0.30 + 48';
+    const fieldTop = 'top + h * 0.30 + 82';
+    code += `    s.box(${js(object.label ?? object.id)}, { id: ${js(object.id)}, x: ${xs[i]}, y: top + h * 0.30, w: ${slot}, h: 96, size: 36, color: ${js(color(object.color, 'blue'))}, at: ${at} });\n`;
+    if (fields.length) {
+      const spineX = `(${xs[i]}) - (${slot}) / 2 + 40`;
+      const last = `(${fieldTop}) + ${(fields.length - 1) * 40} + 12`;
+      code += `    s.line([[${spineX}, ${cardBottom}], [${spineX}, ${last}]], { color: 'muted', width: 1.5, at: ${at} });\n`;
+      fields.forEach((field, f) => {
+        const text = typeof field === 'string' ? field : `${field.name}: ${field.value}`;
+        const y = `(${fieldTop}) + ${f * 40}`;
+        code += `    s.text(${js(String(f))}, { x: (${xs[i]}) - (${slot}) / 2 + 22, y: ${y}, size: 24, color: 'muted', align: 'left', at: ${i === 0 ? -1 : at + 0.12} });\n`;
+        code += `    s.text(${js(text)}, { x: (${xs[i]}) - (${slot}) / 2 + 54, y: ${y}, size: 26, color: 'ink', align: 'left', at: ${i === 0 ? -1 : at + 0.12} });\n`;
+      });
+    }
   });
   for (const ref of v.references ?? []) {
     code += `    s.arrow(${js(ref.from)}, ${js(ref.to)}, { at: ${js(focusAt)}, label: ${js(ref.label ?? '')}, labelSize: 24, labelSide: 'above', color: 'muted' });\n`;
@@ -200,15 +228,29 @@ function memoryScene(beat, focusAt) {
 
 function traceScene(beat, focusAt) {
   const v = beat.visual;
+  const vars = v.variables ?? [];
+  const panelW = 'Math.min(430, w * 0.28)';
+  const panelX = 's.cx + w * 0.27';
+  const panelTop = 'top + h * 0.29';
+  const panelH = `Math.max(240, ${126 + vars.length * 56})`;
   let code = `    const {top, w, h} = s.safe;\n`;
   code += `    s.text(${js(v.title ?? beat.claim)}, { x: s.cx, y: top + 44, size: 34, color: 'muted', align: 'center', at: -1 });\n`;
-  code += `    s.code(${js(v.code ?? '')}, { lang: ${js(v.language ?? 'js')}, title: ${js(v.file ?? 'trace.js')}, x: s.cx - w * 0.16, y: top + h * 0.52, w: Math.min(1000, w * 0.56), size: ${v.size ?? 26}, lineNumbers: true, highlight: ${JSON.stringify(v.highlight ?? [])}, at: 0 });\n`;
-  const vars = (v.variables ?? []).map(item => `${item.name} = ${item.value}`);
+  code += `    s.code(${js(v.code ?? '')}, { lang: ${js(v.language ?? 'js')}, title: ${js(v.file ?? 'trace.js')}, x: s.cx - w * 0.17, y: top + h * 0.52, w: Math.min(980, w * 0.56), size: ${v.size ?? 26}, lineNumbers: true, highlight: ${JSON.stringify(v.highlight ?? [])}, at: 0 });\n`;
   if (vars.length) {
-    code += `    s.box('state', { x: s.cx + w * 0.3, y: top + h * 0.38, w: Math.min(420, w * 0.25), h: 100, size: 30, color: 'green', at: 0.2 });\n`;
-    code += `    s.list(${js(vars)}, { x: s.cx + w * 0.2, y: top + h * 0.5, size: 26, width: w * 0.22, bullet: 'dash', at: ${js(focusAt)} });\n`;
+    code += `    s.box({ x: ${panelX}, y: ${panelTop} + (${panelH}) / 2, w: ${panelW}, h: ${panelH}, fill: 'surface', border: false, radius: 20, at: 0.2 });\n`;
+    code += `    s.text('state', { x: ${panelX}, y: ${panelTop} + 38, size: 30, color: 'accent', at: 0.2 });\n`;
+    code += `    s.line([[${panelX} - (${panelW}) / 2 + 28, ${panelTop} + 64], [${panelX} + (${panelW}) / 2 - 28, ${panelTop} + 64]], { color: 'muted', width: 2, at: 0.25 });\n`;
+    vars.forEach((item, i) => {
+      const y = `${panelTop} + 96 + ${i * 56}`;
+      code += `    s.text(${js(item.name)}, { x: ${panelX} - (${panelW}) / 2 + 28, y: ${y}, size: 26, color: 'muted', align: 'left', at: ${js(focusAt)} });\n`;
+      code += `    s.text(${js(String(item.value))}, { x: ${panelX} + (${panelW}) / 2 - 28, y: ${y}, size: 26, color: 'ink', align: 'right', at: ${js(focusAt)} });\n`;
+      code += `    s.line([[${panelX} - (${panelW}) / 2 + 24, ${y} + 24], [${panelX} + (${panelW}) / 2 - 24, ${y} + 24]], { color: 'muted', width: 1, at: ${js(focusAt)} });\n`;
+    });
   }
-  if (v.caption) code += `    s.note(${js(v.caption)}, { x: s.cx, y: top + h * 0.88, size: 28, at: ${js(focusAt)} });\n`;
+  if (v.output) {
+    code += `    s.box(${js(String(v.output))}, { x: s.cx - w * 0.17, y: top + h * 0.82, w: Math.min(980, w * 0.56), h: 76, size: 26, color: 'green', at: ${js(focusAt)} });\n`;
+  }
+  if (v.caption) code += `    s.note(${js(v.caption)}, { x: s.cx, y: top + h * 0.92, size: 28, at: ${js(focusAt)} });\n`;
   return code;
 }
 
@@ -241,14 +283,16 @@ function timelineScene(beat, focusAt) {
   code += `    s.text(${js(v.title ?? beat.claim)}, { x: s.cx, y: top + 44, size: 34, color: 'muted', align: 'center', at: -1 });\n`;
   actors.forEach((actor, i) => {
     code += `    s.box(${js(actor.label ?? actor.id)}, { id: ${js(actor.id)}, x: ${xs[i]}, y: top + h * 0.2, w: 220, h: 72, size: 26, color: ${js(color(actor.color, 'blue'))}, at: ${i * 0.08} });\n`;
-    code += `    s.line([[${xs[i]}, top + h * 0.2 + 40], [${xs[i]}, top + h * 0.84]], { color: 'muted', width: 2, at: -1 });\n`;
+    code += `    s.line([[${xs[i]}, top + h * 0.2 + 40], [${xs[i]}, top + h * 0.9]], { color: 'muted', width: 2, at: -1 });\n`;
   });
   (v.messages ?? []).forEach((message, i) => {
     const from = actors.findIndex(actor => actor.id === message.from);
     const to = actors.findIndex(actor => actor.id === message.to);
-    const y = `top + h * 0.36 + ${i} * Math.min(64, (h * 0.42) / ${Math.max(1, (v.messages ?? []).length)})`;
-    const tone = color(message.color ?? actors[from]?.color, 'accent');
-    code += `    s.arrow([${xs[from] ?? 's.cx'}, ${y}], [${xs[to] ?? 's.cx'}, ${y}], { at: ${js(focusAt)}, label: ${js(message.label ?? '')}, labelSize: 26, color: ${js(tone)}, width: 3, head: 'end' });\n`;
+    const y = `top + h * 0.36 + ${i} * Math.min(84, (h * 0.46) / ${Math.max(1, (v.messages ?? []).length)})`;
+    const toneName = message.color ?? actors[from]?.color ?? 'accent';
+    const tone = color(toneName, 'accent');
+    const labelTone = toneName === 'yellow' ? color('accent') : tone;
+    code += `    s.arrow([${xs[from] ?? 's.cx'}, ${y}], [${xs[to] ?? 's.cx'}, ${y}], { at: ${js(focusAt)}, label: ${js(`${i + 1}. ${message.label ?? ''}`)}, labelSize: 26, color: ${js(tone)}, labelColor: ${js(labelTone)}, width: 3, head: 'end' });\n`;
   });
   return code;
 }
@@ -292,12 +336,14 @@ function treeScene(beat, focusAt) {
   walkTree(root, 0);
   const leaves = Math.max(1, leaf);
   const path = new Set(v.path ?? []);
+  const stepOf = new Map((v.path ?? []).map((id, i) => [id, i + 1]));
   const walkDraw = node => {
     const x = `s.cx + (${node.__x} - ${(leaves - 1) / 2}) * Math.min(220, w * 0.7 / ${leaves})`;
     const y = `top + h * 0.22 + ${node.__depth} * Math.min(140, h * 0.2)`;
     const onPath = path.has(node.id);
     const nodeColor = onPath ? color(v.pathColor, 'accent') : color(node.color, 'blue');
-    code += `    s.box(${js(node.label ?? node.id)}, { id: ${js(node.id)}, x: ${x}, y: ${y}, w: 210, h: 74, size: 26, color: ${js(nodeColor)}, at: ${node.__depth * 0.18} });\n`;
+    const label = stepOf.has(node.id) ? `${stepOf.get(node.id)} · ${node.label ?? node.id}` : (node.label ?? node.id);
+    code += `    s.box(${js(label)}, { id: ${js(node.id)}, x: ${x}, y: ${y}, w: 210, h: 74, size: ${onPath ? 24 : 26}, color: ${js(nodeColor)}, at: ${node.__depth * 0.18} });\n`;
     // Draw the whole subtree first: an arrow may only refer to an id that has
     // already been drawn.
     (node.children ?? []).forEach(child => walkDraw(child));
@@ -360,27 +406,39 @@ function tableScene(beat, focusAt) {
   const v = beat.visual;
   const columns = v.columns ?? [];
   const rows = v.rows ?? [];
-  const cells = `s.grid(${columns.length}, ${rows.length + 1}, { x: s.cx, y: s.safe.top + s.safe.h * 0.52, w: s.safe.w * 0.78, h: s.safe.h * 0.56 })`;
-  let code = `    const {top, h} = s.safe;\n`;
-  code += `    s.text(${js(v.title ?? beat.claim)}, { x: s.cx, y: top + 44, size: 34, color: 'muted', align: 'center', at: -1 });\n`;
-  code += `    const cells = ${cells};\n`;
+  const tableW = 's.safe.w * 0.78';
+  const cells = `s.grid(${columns.length}, ${rows.length + 1}, { x: s.cx, y: s.safe.top + s.safe.h * 0.52, w: ${tableW}, h: s.safe.h * 0.56 })`;
+  const colCount = Math.max(1, columns.length);
   const first = 0;
   const last = Math.max(0, columns.length - 1);
   const rule = index => `[[cells[${first}].x - cells[${first}].w / 2, cells[${index}].y + cells[${index}].h / 2], [cells[${last}].x + cells[${last}].w / 2, cells[${index}].y + cells[${index}].h / 2]]`;
+  let code = `    const {top, h} = s.safe;\n`;
+  code += `    s.text(${js(v.title ?? beat.claim)}, { x: s.cx, y: top + 44, size: 34, color: 'muted', align: 'center', at: -1 });\n`;
+  code += `    const cells = ${cells};\n`;
   if (columns.length) {
+    // A quiet header card and a rule above the data.
+    code += `    s.box({ x: s.cx, y: cells[0].y, w: ${tableW}, h: cells[0].h, fill: 'surface', border: false, radius: 14, at: -1 });\n`;
     code += `    s.line(${rule(0)}, { color: 'muted', width: 3, at: 0.05 });\n`;
     for (let r = 0; r < rows.length - 1; r++) {
       code += `    s.line(${rule((r + 1) * columns.length)}, { color: 'muted', width: 2, at: 0.15 + ${r} * 0.1 });\n`;
     }
   }
+  // Highlighted rows get a card and a left accent bar before their text.
+  for (const r of v.highlight ?? []) {
+    if (r < 0 || r >= rows.length) continue;
+    const idx = (r + 1) * columns.length;
+    const at = `0.2 + ${r} * 0.35`;
+    code += `    s.box({ x: s.cx, y: cells[${idx}].y, w: ${tableW}, h: cells[${idx}].h, fill: 'surface', border: false, radius: 12, at: ${at} });\n`;
+    code += `    s.line([[cells[${first}].x - cells[${first}].w / 2, cells[${idx}].y - cells[${idx}].h / 2], [cells[${first}].x - cells[${first}].w / 2, cells[${idx}].y + cells[${idx}].h / 2]], { color: 'accent', width: 6, at: ${at} });\n`;
+  }
   columns.forEach((column, c) => {
-    code += `    s.text(${js(String(column))}, { x: cells[${c}].x, y: cells[${c}].y, size: 28, align: 'center', bold: true, at: 0.1 });\n`;
+    code += `    s.text(${js(String(column))}, { x: cells[${c}].x, y: cells[${c}].y, size: 30, align: 'center', bold: true, at: 0.1 });\n`;
   });
   rows.forEach((row, r) => {
     row.forEach((value, c) => {
       const index = (r + 1) * columns.length + c;
       const color = v.highlight?.includes(r) ? 'accent' : 'ink';
-      code += `    s.text(${js(String(value))}, { x: cells[${index}].x, y: cells[${index}].y, size: 26, align: 'center', color: ${js(color)}, at: 0.2 + ${r} * 0.35 });\n`;
+      code += `    s.text(${js(String(value))}, { id: ${js(`cell-${r}-${c}`)}, x: cells[${index}].x, y: cells[${index}].y, size: 28, align: 'center', color: ${js(color)}, at: 0.2 + ${r} * 0.35 });\n`;
     });
   });
   if (v.caption) code += `    s.note(${js(v.caption)}, { x: s.cx, y: top + h * 0.9, size: 28, at: ${js(focusAt)} });\n`;
@@ -390,10 +448,11 @@ function tableScene(beat, focusAt) {
 function definitionScene(beat, focusAt) {
   const v = beat.visual;
   let code = `    const {top, h} = s.safe;\n`;
-  code += `    s.text(${js(v.term ?? v.title ?? beat.claim)}, { x: s.cx, y: top + h * 0.34, size: 64, align: 'center', at: -1 });\n`;
-  code += `    s.line([[s.cx - 150, top + h * 0.42], [s.cx + 150, top + h * 0.42]], { color: 'accent', width: 4, at: 0.1 });\n`;
-  code += `    s.text(${js(v.meaning ?? '')}, { x: s.cx, y: top + h * 0.5, size: 38, align: 'center', at: 0.2 });\n`;
-  if (v.example) code += `    s.note(${js(v.example)}, { x: s.cx, y: top + h * 0.72, size: 30, at: ${js(focusAt)} });\n`;
+  code += `    s.icon(${js(v.icon ?? 'book-open')}, { x: s.cx, y: top + h * 0.17, size: 64, color: 'accent', at: -1 });\n`;
+  code += `    s.text(${js(v.term ?? v.title ?? beat.claim)}, { x: s.cx, y: top + h * 0.36, size: 64, align: 'center', at: -1 });\n`;
+  code += `    s.line([[s.cx - 150, top + h * 0.44], [s.cx + 150, top + h * 0.44]], { color: 'accent', width: 4, at: 0.1 });\n`;
+  code += `    s.text(${js(v.meaning ?? '')}, { x: s.cx, y: top + h * 0.53, size: 38, align: 'center', at: 0.2 });\n`;
+  if (v.example) code += `    s.note(${js(v.example)}, { x: s.cx, y: top + h * 0.76, size: 30, at: ${js(focusAt)} });\n`;
   return code;
 }
 
@@ -425,10 +484,12 @@ function annotatedScene(beat, focusAt) {
 // Shared editorial chrome: a scene number and accent rule at the top-left.
 // The numbered sequence gives a live explainer a sense of progress without
 // competing with the centred scene title.
-function sceneChrome(index) {
+function sceneChrome(index, total) {
   const label = String(index + 1).padStart(2, '0');
+  const count = String(total ?? index + 1).padStart(2, '0');
   return `    s.text(${js(label)}, { x: s.safe.left + 46, y: s.safe.top + 40, size: 24, color: 'accent', align: 'left', at: -1 });\n`
-    + `    s.line([[s.safe.left + 46, s.safe.top + 64], [s.safe.left + 136, s.safe.top + 64]], { color: 'accent', width: 3, at: -1 });\n`;
+    + `    s.text(${js(`/ ${count}`)}, { x: s.safe.left + 88, y: s.safe.top + 40, size: 24, color: 'muted', align: 'left', at: -1 });\n`
+    + `    s.line([[s.safe.left + 46, s.safe.top + 64], [s.safe.left + 150, s.safe.top + 64]], { color: 'accent', width: 3, at: -1 });\n`;
 }
 
 // A claim line under the title. The narration says the long version; the
@@ -474,7 +535,7 @@ export function compose(spec) {
     sections.push(`## ${id}\n${markerAfterFirstSentence(beat.narration, id)}`);
     let body = `  ${id}(s) {\n${beat.visual.camera === 'focus' ? '' : '    s.camera([]);\n'}`;
     body += `    // ${beat.claim ?? ''}\n`;
-    body += sceneChrome(index);
+    body += sceneChrome(index, spec.beats.length);
     if (visual.kind === 'concept') body += concept(spec, beat, id, focusAt, previousVisible);
     else if (visual.kind === 'flow') body += flow(spec, beat, id, focusAt, previousVisible);
     else if (visual.kind === 'compare') body += compare(spec, beat, id, focusAt);
@@ -496,10 +557,11 @@ export function compose(spec) {
     else if (visual.kind === 'table') body += tableScene(beat, focusAt);
     else if (visual.kind === 'definition') body += definitionScene(beat, focusAt);
     else if (visual.kind === 'annotated') body += annotatedScene(beat, focusAt);
+    else if (visual.kind === 'caveat') body += caveatScene(beat, focusAt);
     body += claimLine(beat, visual);
     body += `  },`;
     scenes.push(body);
-    const currentIds = visual.visible ?? (visual.nodes ?? []).map(node => node.id ?? node);
+    const currentIds = visual.visible ?? (visual.nodes ?? []).map(node => (typeof node === 'string' ? node : node.id));
     previousVisible = new Set(currentIds);
   }
   const script = `# ${spec.title}\n\n> ${spec.summary ?? 'A generated explanation.'}\n\n${sections.join('\n\n')}\n`;

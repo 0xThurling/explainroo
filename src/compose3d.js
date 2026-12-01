@@ -30,6 +30,7 @@ const DEG = Math.PI / 180;
 const PANEL_KINDS = new Set([
   'memory', 'trace', 'graph', 'timeline', 'state-machine', 'tree',
   'before-after', 'line-chart', 'number', 'table', 'definition', 'annotated',
+  'caveat',
 ]);
 
 function narrationCues(spec) {
@@ -616,6 +617,8 @@ function panelLines(visual, beat) {
       return [visual.meaning ?? '', visual.example ? `e.g. ${visual.example}` : ''];
     case 'annotated':
       return (visual.notes ?? []).map(n => `${n.text}`);
+    case 'caveat':
+      return [visual.heading ?? '', ...(visual.items ?? [])];
     default:
       return [beat.claim ?? ''];
   }

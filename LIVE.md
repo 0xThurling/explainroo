@@ -49,11 +49,19 @@ A beat's `visual.kind` selects the layout. The 2D compiler supports:
 | `definition` | a term, meaning, and example |
 | `annotated` | a subject with leader lines and notes |
 | `takeaways` | a recap list |
+| `caveat` | what the explanation does not mean |
 | `check` | a question, then a revealed answer |
 
 Top-level `audience`, `prerequisites`, `misconceptions`, `sources`, and `check`
 make the explanation explicit rather than a chain of assertions. `compose`
 prints warnings from `lintSpec` when the teaching context is incomplete.
+
+Every 2D scene gets a numbered `NN / total` marker, an accent rule, and a claim
+line under the title. Tables get a header card, row bands, and an active-row
+bar; trees number the highlighted lookup path; timelines number messages and
+colour them by source actor; traces put variables in a key/value state card;
+memory layouts show slot indices and a spine; checks underline the question and
+label the answer; recaps use numbered cards; definitions get an icon.
 
 ### 3D scene kinds
 

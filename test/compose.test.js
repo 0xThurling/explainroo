@@ -68,6 +68,7 @@ const VISUALS = {
   table: { columns: ['A'], rows: [['1']] },
   definition: { term: 'T', meaning: 'M' },
   annotated: { subject: 'S', notes: [{ text: 'n' }] },
+  caveat: { heading: 'Not this', items: ['a'] },
 };
 
 test('compose renders every 2D archetype', () => {
@@ -136,4 +137,20 @@ test('writeProject turns the watermark off by default', () => {
   } finally {
     fs.rmSync(dir, { recursive: true, force: true });
   }
+});
+
+
+test('concept and flow keep node labels and details', () => {
+  const result = compose({
+    title: 'Node labels',
+    beats: [
+      { id: 'one', claim: 'One node.', narration: 'One node.', visual: { kind: 'concept', nodes: [{ id: 'animal', label: 'Animal', detail: 'Name · Age' }] } },
+      { id: 'two', claim: 'Two nodes.', narration: 'Two nodes.', visual: { kind: 'flow', nodes: [{ id: 'a', label: 'Alpha' }, { id: 'b', label: 'Beta' }], edges: [{ from: 'a', to: 'b', label: 'inherits' }] } },
+    ],
+  });
+  assert.match(result.scenes, /s\.box\("Animal"/);
+  assert.match(result.scenes, /Name · Age/);
+  assert.match(result.scenes, /s\.box\("Alpha"/);
+  assert.match(result.scenes, /s\.box\("Beta"/);
+  assert.match(result.scenes, /const span = Math\.min/);
 });

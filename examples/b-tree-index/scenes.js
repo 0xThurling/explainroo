@@ -6,19 +6,22 @@ export default {
     s.camera([]);
     // An index is a separate, sorted structure that points at rows.
     s.text("01", { x: s.safe.left + 46, y: s.safe.top + 40, size: 24, color: 'accent', align: 'left', at: -1 });
-    s.line([[s.safe.left + 46, s.safe.top + 64], [s.safe.left + 136, s.safe.top + 64]], { color: 'accent', width: 3, at: -1 });
+    s.text("/ 11", { x: s.safe.left + 88, y: s.safe.top + 40, size: 24, color: 'muted', align: 'left', at: -1 });
+    s.line([[s.safe.left + 46, s.safe.top + 64], [s.safe.left + 150, s.safe.top + 64]], { color: 'accent', width: 3, at: -1 });
     const {top, h} = s.safe;
-    s.text("B-tree index", { x: s.cx, y: top + h * 0.34, size: 64, align: 'center', at: -1 });
-    s.line([[s.cx - 150, top + h * 0.42], [s.cx + 150, top + h * 0.42]], { color: 'accent', width: 4, at: 0.1 });
-    s.text("A balanced, sorted tree of pages that maps a key to a row location.", { x: s.cx, y: top + h * 0.5, size: 38, align: 'center', at: 0.2 });
-    s.note("CREATE INDEX ON users (email);", { x: s.cx, y: top + h * 0.72, size: 30, at: "#definition-focus" });
+    s.icon("book-open", { x: s.cx, y: top + h * 0.17, size: 64, color: 'accent', at: -1 });
+    s.text("B-tree index", { x: s.cx, y: top + h * 0.36, size: 64, align: 'center', at: -1 });
+    s.line([[s.cx - 150, top + h * 0.44], [s.cx + 150, top + h * 0.44]], { color: 'accent', width: 4, at: 0.1 });
+    s.text("A balanced, sorted tree of pages that maps a key to a row location.", { x: s.cx, y: top + h * 0.53, size: 38, align: 'center', at: 0.2 });
+    s.note("CREATE INDEX ON users (email);", { x: s.cx, y: top + h * 0.76, size: 30, at: "#definition-focus" });
   },
 
   structure(s) {
     s.camera([]);
     // The tree is wide and shallow, not deep.
     s.text("02", { x: s.safe.left + 46, y: s.safe.top + 40, size: 24, color: 'accent', align: 'left', at: -1 });
-    s.line([[s.safe.left + 46, s.safe.top + 64], [s.safe.left + 136, s.safe.top + 64]], { color: 'accent', width: 3, at: -1 });
+    s.text("/ 11", { x: s.safe.left + 88, y: s.safe.top + 40, size: 24, color: 'muted', align: 'left', at: -1 });
+    s.line([[s.safe.left + 46, s.safe.top + 64], [s.safe.left + 150, s.safe.top + 64]], { color: 'accent', width: 3, at: -1 });
     const {top, w, h} = s.safe;
     s.text("One index, three levels", { x: s.cx, y: top + 44, size: 34, color: 'muted', align: 'center', at: -1 });
     s.box("root page", { id: "root", x: s.cx + (2.5 - 2.5) * Math.min(220, w * 0.7 / 6), y: top + h * 0.22 + 0 * Math.min(140, h * 0.2), w: 210, h: 74, size: 26, color: "blue", at: 0 });
@@ -48,17 +51,26 @@ export default {
     s.camera([]);
     // A leaf page is an array of key and pointer slots.
     s.text("03", { x: s.safe.left + 46, y: s.safe.top + 40, size: 24, color: 'accent', align: 'left', at: -1 });
-    s.line([[s.safe.left + 46, s.safe.top + 64], [s.safe.left + 136, s.safe.top + 64]], { color: 'accent', width: 3, at: -1 });
+    s.text("/ 11", { x: s.safe.left + 88, y: s.safe.top + 40, size: 24, color: 'muted', align: 'left', at: -1 });
+    s.line([[s.safe.left + 46, s.safe.top + 64], [s.safe.left + 150, s.safe.top + 64]], { color: 'accent', width: 3, at: -1 });
     const {top, w, h} = s.safe;
     s.text("A leaf page", { x: s.cx, y: top + 44, size: 34, color: 'muted', align: 'center', at: -1 });
-    s.box("Leaf page", { id: "page", x: s.cx + (0 - 0.5) * (Math.min(340, (w - 96 * 1) / 2) + 96), y: top + h * 0.33, w: Math.min(340, (w - 96 * 1) / 2), h: 88, size: 34, color: "blue", at: -1 });
-    s.text("17 → row 17", { x: s.cx + (0 - 0.5) * (Math.min(340, (w - 96 * 1) / 2) + 96), y: top + h * 0.33 + 80 + 0 * 36, size: 24, color: 'ink', align: 'center', at: -1 });
-    s.text("28 → row 28", { x: s.cx + (0 - 0.5) * (Math.min(340, (w - 96 * 1) / 2) + 96), y: top + h * 0.33 + 80 + 1 * 36, size: 24, color: 'ink', align: 'center', at: -1 });
-    s.text("33 → row 33", { x: s.cx + (0 - 0.5) * (Math.min(340, (w - 96 * 1) / 2) + 96), y: top + h * 0.33 + 80 + 2 * 36, size: 24, color: 'ink', align: 'center', at: -1 });
-    s.text("40 → row 40", { x: s.cx + (0 - 0.5) * (Math.min(340, (w - 96 * 1) / 2) + 96), y: top + h * 0.33 + 80 + 3 * 36, size: 24, color: 'ink', align: 'center', at: -1 });
-    s.box("Heap row", { id: "row", x: s.cx + (1 - 0.5) * (Math.min(340, (w - 96 * 1) / 2) + 96), y: top + h * 0.33, w: Math.min(340, (w - 96 * 1) / 2), h: 88, size: 34, color: "green", at: 0.12 });
-    s.text("id: 28", { x: s.cx + (1 - 0.5) * (Math.min(340, (w - 96 * 1) / 2) + 96), y: top + h * 0.33 + 80 + 0 * 36, size: 24, color: 'ink', align: 'center', at: 0.24 });
-    s.text("email: ana@example.com", { x: s.cx + (1 - 0.5) * (Math.min(340, (w - 96 * 1) / 2) + 96), y: top + h * 0.33 + 80 + 1 * 36, size: 24, color: 'ink', align: 'center', at: 0.24 });
+    s.box("Leaf page", { id: "page", x: s.cx + (0 - 0.5) * (Math.min(340, (w - 96 * 1) / 2) + 96), y: top + h * 0.30, w: Math.min(340, (w - 96 * 1) / 2), h: 96, size: 36, color: "blue", at: -1 });
+    s.line([[(s.cx + (0 - 0.5) * (Math.min(340, (w - 96 * 1) / 2) + 96)) - (Math.min(340, (w - 96 * 1) / 2)) / 2 + 40, top + h * 0.30 + 48], [(s.cx + (0 - 0.5) * (Math.min(340, (w - 96 * 1) / 2) + 96)) - (Math.min(340, (w - 96 * 1) / 2)) / 2 + 40, (top + h * 0.30 + 82) + 120 + 12]], { color: 'muted', width: 1.5, at: -1 });
+    s.text("0", { x: (s.cx + (0 - 0.5) * (Math.min(340, (w - 96 * 1) / 2) + 96)) - (Math.min(340, (w - 96 * 1) / 2)) / 2 + 22, y: (top + h * 0.30 + 82) + 0, size: 24, color: 'muted', align: 'left', at: -1 });
+    s.text("17 → row 17", { x: (s.cx + (0 - 0.5) * (Math.min(340, (w - 96 * 1) / 2) + 96)) - (Math.min(340, (w - 96 * 1) / 2)) / 2 + 54, y: (top + h * 0.30 + 82) + 0, size: 26, color: 'ink', align: 'left', at: -1 });
+    s.text("1", { x: (s.cx + (0 - 0.5) * (Math.min(340, (w - 96 * 1) / 2) + 96)) - (Math.min(340, (w - 96 * 1) / 2)) / 2 + 22, y: (top + h * 0.30 + 82) + 40, size: 24, color: 'muted', align: 'left', at: -1 });
+    s.text("28 → row 28", { x: (s.cx + (0 - 0.5) * (Math.min(340, (w - 96 * 1) / 2) + 96)) - (Math.min(340, (w - 96 * 1) / 2)) / 2 + 54, y: (top + h * 0.30 + 82) + 40, size: 26, color: 'ink', align: 'left', at: -1 });
+    s.text("2", { x: (s.cx + (0 - 0.5) * (Math.min(340, (w - 96 * 1) / 2) + 96)) - (Math.min(340, (w - 96 * 1) / 2)) / 2 + 22, y: (top + h * 0.30 + 82) + 80, size: 24, color: 'muted', align: 'left', at: -1 });
+    s.text("33 → row 33", { x: (s.cx + (0 - 0.5) * (Math.min(340, (w - 96 * 1) / 2) + 96)) - (Math.min(340, (w - 96 * 1) / 2)) / 2 + 54, y: (top + h * 0.30 + 82) + 80, size: 26, color: 'ink', align: 'left', at: -1 });
+    s.text("3", { x: (s.cx + (0 - 0.5) * (Math.min(340, (w - 96 * 1) / 2) + 96)) - (Math.min(340, (w - 96 * 1) / 2)) / 2 + 22, y: (top + h * 0.30 + 82) + 120, size: 24, color: 'muted', align: 'left', at: -1 });
+    s.text("40 → row 40", { x: (s.cx + (0 - 0.5) * (Math.min(340, (w - 96 * 1) / 2) + 96)) - (Math.min(340, (w - 96 * 1) / 2)) / 2 + 54, y: (top + h * 0.30 + 82) + 120, size: 26, color: 'ink', align: 'left', at: -1 });
+    s.box("Heap row", { id: "row", x: s.cx + (1 - 0.5) * (Math.min(340, (w - 96 * 1) / 2) + 96), y: top + h * 0.30, w: Math.min(340, (w - 96 * 1) / 2), h: 96, size: 36, color: "green", at: 0.12 });
+    s.line([[(s.cx + (1 - 0.5) * (Math.min(340, (w - 96 * 1) / 2) + 96)) - (Math.min(340, (w - 96 * 1) / 2)) / 2 + 40, top + h * 0.30 + 48], [(s.cx + (1 - 0.5) * (Math.min(340, (w - 96 * 1) / 2) + 96)) - (Math.min(340, (w - 96 * 1) / 2)) / 2 + 40, (top + h * 0.30 + 82) + 40 + 12]], { color: 'muted', width: 1.5, at: 0.12 });
+    s.text("0", { x: (s.cx + (1 - 0.5) * (Math.min(340, (w - 96 * 1) / 2) + 96)) - (Math.min(340, (w - 96 * 1) / 2)) / 2 + 22, y: (top + h * 0.30 + 82) + 0, size: 24, color: 'muted', align: 'left', at: 0.24 });
+    s.text("id: 28", { x: (s.cx + (1 - 0.5) * (Math.min(340, (w - 96 * 1) / 2) + 96)) - (Math.min(340, (w - 96 * 1) / 2)) / 2 + 54, y: (top + h * 0.30 + 82) + 0, size: 26, color: 'ink', align: 'left', at: 0.24 });
+    s.text("1", { x: (s.cx + (1 - 0.5) * (Math.min(340, (w - 96 * 1) / 2) + 96)) - (Math.min(340, (w - 96 * 1) / 2)) / 2 + 22, y: (top + h * 0.30 + 82) + 40, size: 24, color: 'muted', align: 'left', at: 0.24 });
+    s.text("email: ana@example.com", { x: (s.cx + (1 - 0.5) * (Math.min(340, (w - 96 * 1) / 2) + 96)) - (Math.min(340, (w - 96 * 1) / 2)) / 2 + 54, y: (top + h * 0.30 + 82) + 40, size: 26, color: 'ink', align: 'left', at: 0.24 });
     s.arrow("page", "row", { at: "#page-focus", label: "pointer", labelSize: 24, labelSide: 'above', color: 'muted' });
     s.note("The page stores the key and where the row lives, not the whole row.", { x: s.cx, y: top + h * 0.84, size: 28, at: "#page-focus" });
     s.text("A leaf page is an array of key and pointer slots.", { x: s.cx, y: s.safe.top + 80, size: 24, color: 'muted', align: 'center', at: -1, maxWidth: s.safe.w * 0.78 });
@@ -68,24 +80,28 @@ export default {
     s.camera([]);
     // A lookup narrows to one leaf by comparison.
     s.text("04", { x: s.safe.left + 46, y: s.safe.top + 40, size: 24, color: 'accent', align: 'left', at: -1 });
-    s.line([[s.safe.left + 46, s.safe.top + 64], [s.safe.left + 136, s.safe.top + 64]], { color: 'accent', width: 3, at: -1 });
+    s.text("/ 11", { x: s.safe.left + 88, y: s.safe.top + 40, size: 24, color: 'muted', align: 'left', at: -1 });
+    s.line([[s.safe.left + 46, s.safe.top + 64], [s.safe.left + 150, s.safe.top + 64]], { color: 'accent', width: 3, at: -1 });
     const {top, h} = s.safe;
     s.text("The target leaf page", { x: s.cx, y: top + 44, size: 34, color: 'muted', align: 'center', at: -1 });
     const cells = s.grid(2, 5, { x: s.cx, y: s.safe.top + s.safe.h * 0.52, w: s.safe.w * 0.78, h: s.safe.h * 0.56 });
+    s.box({ x: s.cx, y: cells[0].y, w: s.safe.w * 0.78, h: cells[0].h, fill: 'surface', border: false, radius: 14, at: -1 });
     s.line([[cells[0].x - cells[0].w / 2, cells[0].y + cells[0].h / 2], [cells[1].x + cells[1].w / 2, cells[0].y + cells[0].h / 2]], { color: 'muted', width: 3, at: 0.05 });
     s.line([[cells[0].x - cells[0].w / 2, cells[2].y + cells[2].h / 2], [cells[1].x + cells[1].w / 2, cells[2].y + cells[2].h / 2]], { color: 'muted', width: 2, at: 0.15 + 0 * 0.1 });
     s.line([[cells[0].x - cells[0].w / 2, cells[4].y + cells[4].h / 2], [cells[1].x + cells[1].w / 2, cells[4].y + cells[4].h / 2]], { color: 'muted', width: 2, at: 0.15 + 1 * 0.1 });
     s.line([[cells[0].x - cells[0].w / 2, cells[6].y + cells[6].h / 2], [cells[1].x + cells[1].w / 2, cells[6].y + cells[6].h / 2]], { color: 'muted', width: 2, at: 0.15 + 2 * 0.1 });
-    s.text("Key", { x: cells[0].x, y: cells[0].y, size: 28, align: 'center', bold: true, at: 0.1 });
-    s.text("Pointer", { x: cells[1].x, y: cells[1].y, size: 28, align: 'center', bold: true, at: 0.1 });
-    s.text("17", { x: cells[2].x, y: cells[2].y, size: 26, align: 'center', color: "ink", at: 0.2 + 0 * 0.35 });
-    s.text("row 17", { x: cells[3].x, y: cells[3].y, size: 26, align: 'center', color: "ink", at: 0.2 + 0 * 0.35 });
-    s.text("28", { x: cells[4].x, y: cells[4].y, size: 26, align: 'center', color: "accent", at: 0.2 + 1 * 0.35 });
-    s.text("row 28", { x: cells[5].x, y: cells[5].y, size: 26, align: 'center', color: "accent", at: 0.2 + 1 * 0.35 });
-    s.text("33", { x: cells[6].x, y: cells[6].y, size: 26, align: 'center', color: "ink", at: 0.2 + 2 * 0.35 });
-    s.text("row 33", { x: cells[7].x, y: cells[7].y, size: 26, align: 'center', color: "ink", at: 0.2 + 2 * 0.35 });
-    s.text("40", { x: cells[8].x, y: cells[8].y, size: 26, align: 'center', color: "ink", at: 0.2 + 3 * 0.35 });
-    s.text("row 40", { x: cells[9].x, y: cells[9].y, size: 26, align: 'center', color: "ink", at: 0.2 + 3 * 0.35 });
+    s.box({ x: s.cx, y: cells[4].y, w: s.safe.w * 0.78, h: cells[4].h, fill: 'surface', border: false, radius: 12, at: 0.2 + 1 * 0.35 });
+    s.line([[cells[0].x - cells[0].w / 2, cells[4].y - cells[4].h / 2], [cells[0].x - cells[0].w / 2, cells[4].y + cells[4].h / 2]], { color: 'accent', width: 6, at: 0.2 + 1 * 0.35 });
+    s.text("Key", { x: cells[0].x, y: cells[0].y, size: 30, align: 'center', bold: true, at: 0.1 });
+    s.text("Pointer", { x: cells[1].x, y: cells[1].y, size: 30, align: 'center', bold: true, at: 0.1 });
+    s.text("17", { id: "cell-0-0", x: cells[2].x, y: cells[2].y, size: 28, align: 'center', color: "ink", at: 0.2 + 0 * 0.35 });
+    s.text("row 17", { id: "cell-0-1", x: cells[3].x, y: cells[3].y, size: 28, align: 'center', color: "ink", at: 0.2 + 0 * 0.35 });
+    s.text("28", { id: "cell-1-0", x: cells[4].x, y: cells[4].y, size: 28, align: 'center', color: "accent", at: 0.2 + 1 * 0.35 });
+    s.text("row 28", { id: "cell-1-1", x: cells[5].x, y: cells[5].y, size: 28, align: 'center', color: "accent", at: 0.2 + 1 * 0.35 });
+    s.text("33", { id: "cell-2-0", x: cells[6].x, y: cells[6].y, size: 28, align: 'center', color: "ink", at: 0.2 + 2 * 0.35 });
+    s.text("row 33", { id: "cell-2-1", x: cells[7].x, y: cells[7].y, size: 28, align: 'center', color: "ink", at: 0.2 + 2 * 0.35 });
+    s.text("40", { id: "cell-3-0", x: cells[8].x, y: cells[8].y, size: 28, align: 'center', color: "ink", at: 0.2 + 3 * 0.35 });
+    s.text("row 40", { id: "cell-3-1", x: cells[9].x, y: cells[9].y, size: 28, align: 'center', color: "ink", at: 0.2 + 3 * 0.35 });
     s.note("The engine scans only this short sorted list.", { x: s.cx, y: top + h * 0.9, size: 28, at: "#leaf-focus" });
     s.text("A lookup narrows to one leaf by comparison.", { x: s.cx, y: s.safe.top + 80, size: 24, color: 'muted', align: 'center', at: -1, maxWidth: s.safe.w * 0.78 });
   },
@@ -94,13 +110,24 @@ export default {
     s.camera([]);
     // The algorithm is a loop with one branch per level.
     s.text("05", { x: s.safe.left + 46, y: s.safe.top + 40, size: 24, color: 'accent', align: 'left', at: -1 });
-    s.line([[s.safe.left + 46, s.safe.top + 64], [s.safe.left + 136, s.safe.top + 64]], { color: 'accent', width: 3, at: -1 });
+    s.text("/ 11", { x: s.safe.left + 88, y: s.safe.top + 40, size: 24, color: 'muted', align: 'left', at: -1 });
+    s.line([[s.safe.left + 46, s.safe.top + 64], [s.safe.left + 150, s.safe.top + 64]], { color: 'accent', width: 3, at: -1 });
     const {top, w, h} = s.safe;
     s.text("find(key)", { x: s.cx, y: top + 44, size: 34, color: 'muted', align: 'center', at: -1 });
-    s.code("let page = root;\nwhile (!page.isLeaf) {\n  page = page.childFor(key);\n}\nconst slot = page.search(key);\nreturn slot ? page.row(slot) : null;", { lang: "js", title: "btree.js", x: s.cx - w * 0.16, y: top + h * 0.52, w: Math.min(1000, w * 0.56), size: 26, lineNumbers: true, highlight: [2], at: 0 });
-    s.box('state', { x: s.cx + w * 0.3, y: top + h * 0.38, w: Math.min(420, w * 0.25), h: 100, size: 30, color: 'green', at: 0.2 });
-    s.list(["key = 28","page = leaf 3","slot = 1"], { x: s.cx + w * 0.2, y: top + h * 0.5, size: 26, width: w * 0.22, bullet: 'dash', at: "#algorithm-focus" });
-    s.note("One pass down the tree; no backtracking.", { x: s.cx, y: top + h * 0.88, size: 28, at: "#algorithm-focus" });
+    s.code("let page = root;\nwhile (!page.isLeaf) {\n  page = page.childFor(key);\n}\nconst slot = page.search(key);\nreturn slot ? page.row(slot) : null;", { lang: "js", title: "btree.js", x: s.cx - w * 0.17, y: top + h * 0.52, w: Math.min(980, w * 0.56), size: 26, lineNumbers: true, highlight: [2], at: 0 });
+    s.box({ x: s.cx + w * 0.27, y: top + h * 0.29 + (Math.max(240, 294)) / 2, w: Math.min(430, w * 0.28), h: Math.max(240, 294), fill: 'surface', border: false, radius: 20, at: 0.2 });
+    s.text('state', { x: s.cx + w * 0.27, y: top + h * 0.29 + 38, size: 30, color: 'accent', at: 0.2 });
+    s.line([[s.cx + w * 0.27 - (Math.min(430, w * 0.28)) / 2 + 28, top + h * 0.29 + 64], [s.cx + w * 0.27 + (Math.min(430, w * 0.28)) / 2 - 28, top + h * 0.29 + 64]], { color: 'muted', width: 2, at: 0.25 });
+    s.text("key", { x: s.cx + w * 0.27 - (Math.min(430, w * 0.28)) / 2 + 28, y: top + h * 0.29 + 96 + 0, size: 26, color: 'muted', align: 'left', at: "#algorithm-focus" });
+    s.text("28", { x: s.cx + w * 0.27 + (Math.min(430, w * 0.28)) / 2 - 28, y: top + h * 0.29 + 96 + 0, size: 26, color: 'ink', align: 'right', at: "#algorithm-focus" });
+    s.line([[s.cx + w * 0.27 - (Math.min(430, w * 0.28)) / 2 + 24, top + h * 0.29 + 96 + 0 + 24], [s.cx + w * 0.27 + (Math.min(430, w * 0.28)) / 2 - 24, top + h * 0.29 + 96 + 0 + 24]], { color: 'muted', width: 1, at: "#algorithm-focus" });
+    s.text("page", { x: s.cx + w * 0.27 - (Math.min(430, w * 0.28)) / 2 + 28, y: top + h * 0.29 + 96 + 56, size: 26, color: 'muted', align: 'left', at: "#algorithm-focus" });
+    s.text("leaf 3", { x: s.cx + w * 0.27 + (Math.min(430, w * 0.28)) / 2 - 28, y: top + h * 0.29 + 96 + 56, size: 26, color: 'ink', align: 'right', at: "#algorithm-focus" });
+    s.line([[s.cx + w * 0.27 - (Math.min(430, w * 0.28)) / 2 + 24, top + h * 0.29 + 96 + 56 + 24], [s.cx + w * 0.27 + (Math.min(430, w * 0.28)) / 2 - 24, top + h * 0.29 + 96 + 56 + 24]], { color: 'muted', width: 1, at: "#algorithm-focus" });
+    s.text("slot", { x: s.cx + w * 0.27 - (Math.min(430, w * 0.28)) / 2 + 28, y: top + h * 0.29 + 96 + 112, size: 26, color: 'muted', align: 'left', at: "#algorithm-focus" });
+    s.text("1", { x: s.cx + w * 0.27 + (Math.min(430, w * 0.28)) / 2 - 28, y: top + h * 0.29 + 96 + 112, size: 26, color: 'ink', align: 'right', at: "#algorithm-focus" });
+    s.line([[s.cx + w * 0.27 - (Math.min(430, w * 0.28)) / 2 + 24, top + h * 0.29 + 96 + 112 + 24], [s.cx + w * 0.27 + (Math.min(430, w * 0.28)) / 2 - 24, top + h * 0.29 + 96 + 112 + 24]], { color: 'muted', width: 1, at: "#algorithm-focus" });
+    s.note("One pass down the tree; no backtracking.", { x: s.cx, y: top + h * 0.92, size: 28, at: "#algorithm-focus" });
     s.text("The algorithm is a loop with one branch per level.", { x: s.cx, y: s.safe.top + 80, size: 24, color: 'muted', align: 'center', at: -1, maxWidth: s.safe.w * 0.78 });
   },
 
@@ -108,18 +135,19 @@ export default {
     s.camera([]);
     // Only the nodes on the path are read.
     s.text("06", { x: s.safe.left + 46, y: s.safe.top + 40, size: 24, color: 'accent', align: 'left', at: -1 });
-    s.line([[s.safe.left + 46, s.safe.top + 64], [s.safe.left + 136, s.safe.top + 64]], { color: 'accent', width: 3, at: -1 });
+    s.text("/ 11", { x: s.safe.left + 88, y: s.safe.top + 40, size: 24, color: 'muted', align: 'left', at: -1 });
+    s.line([[s.safe.left + 46, s.safe.top + 64], [s.safe.left + 150, s.safe.top + 64]], { color: 'accent', width: 3, at: -1 });
     const {top, w, h} = s.safe;
     s.text("The path to key 28", { x: s.cx, y: top + 44, size: 34, color: 'muted', align: 'center', at: -1 });
-    s.box("root page", { id: "root", x: s.cx + (2.5 - 2.5) * Math.min(220, w * 0.7 / 6), y: top + h * 0.22 + 0 * Math.min(140, h * 0.2), w: 210, h: 74, size: 26, color: "accent", at: 0 });
+    s.box("1 · root page", { id: "root", x: s.cx + (2.5 - 2.5) * Math.min(220, w * 0.7 / 6), y: top + h * 0.22 + 0 * Math.min(140, h * 0.2), w: 210, h: 74, size: 24, color: "accent", at: 0 });
     s.box("keys < 20", { id: "i0", x: s.cx + (0.5 - 2.5) * Math.min(220, w * 0.7 / 6), y: top + h * 0.22 + 1 * Math.min(140, h * 0.2), w: 210, h: 74, size: 26, color: "muted", at: 0.18 });
     s.box("leaf 0", { id: "l0", x: s.cx + (0 - 2.5) * Math.min(220, w * 0.7 / 6), y: top + h * 0.22 + 2 * Math.min(140, h * 0.2), w: 210, h: 74, size: 26, color: "muted", at: 0.36 });
     s.box("leaf 1", { id: "l1", x: s.cx + (1 - 2.5) * Math.min(220, w * 0.7 / 6), y: top + h * 0.22 + 2 * Math.min(140, h * 0.2), w: 210, h: 74, size: 26, color: "muted", at: 0.36 });
     s.arrow("i0", "l0", { at: "#path-focus", color: "muted", width: 3 });
     s.arrow("i0", "l1", { at: "#path-focus", color: "muted", width: 3 });
-    s.box("keys 20-60", { id: "i1", x: s.cx + (2.5 - 2.5) * Math.min(220, w * 0.7 / 6), y: top + h * 0.22 + 1 * Math.min(140, h * 0.2), w: 210, h: 74, size: 26, color: "accent", at: 0.18 });
+    s.box("2 · keys 20-60", { id: "i1", x: s.cx + (2.5 - 2.5) * Math.min(220, w * 0.7 / 6), y: top + h * 0.22 + 1 * Math.min(140, h * 0.2), w: 210, h: 74, size: 24, color: "accent", at: 0.18 });
     s.box("leaf 2", { id: "l2", x: s.cx + (2 - 2.5) * Math.min(220, w * 0.7 / 6), y: top + h * 0.22 + 2 * Math.min(140, h * 0.2), w: 210, h: 74, size: 26, color: "muted", at: 0.36 });
-    s.box("leaf 3", { id: "l3", x: s.cx + (3 - 2.5) * Math.min(220, w * 0.7 / 6), y: top + h * 0.22 + 2 * Math.min(140, h * 0.2), w: 210, h: 74, size: 26, color: "accent", at: 0.36 });
+    s.box("3 · leaf 3", { id: "l3", x: s.cx + (3 - 2.5) * Math.min(220, w * 0.7 / 6), y: top + h * 0.22 + 2 * Math.min(140, h * 0.2), w: 210, h: 74, size: 24, color: "accent", at: 0.36 });
     s.arrow("i1", "l2", { at: "#path-focus", color: "muted", width: 3 });
     s.arrow("i1", "l3", { at: "#path-focus", color: "accent", width: 5 });
     s.box("keys > 60", { id: "i2", x: s.cx + (4.5 - 2.5) * Math.min(220, w * 0.7 / 6), y: top + h * 0.22 + 1 * Math.min(140, h * 0.2), w: 210, h: 74, size: 26, color: "muted", at: 0.18 });
@@ -138,19 +166,20 @@ export default {
     s.camera([]);
     // Each page read may hit the buffer pool or the disk.
     s.text("07", { x: s.safe.left + 46, y: s.safe.top + 40, size: 24, color: 'accent', align: 'left', at: -1 });
-    s.line([[s.safe.left + 46, s.safe.top + 64], [s.safe.left + 136, s.safe.top + 64]], { color: 'accent', width: 3, at: -1 });
+    s.text("/ 11", { x: s.safe.left + 88, y: s.safe.top + 40, size: 24, color: 'muted', align: 'left', at: -1 });
+    s.line([[s.safe.left + 46, s.safe.top + 64], [s.safe.left + 150, s.safe.top + 64]], { color: 'accent', width: 3, at: -1 });
     const {top, w, h} = s.safe;
     s.text("One indexed lookup", { x: s.cx, y: top + 44, size: 34, color: 'muted', align: 'center', at: -1 });
     s.box("Query", { id: "query", x: s.cx + (0 - 1) * (s.safe.w * 0.7 / 3), y: top + h * 0.2, w: 220, h: 72, size: 26, color: "blue", at: 0 });
-    s.line([[s.cx + (0 - 1) * (s.safe.w * 0.7 / 3), top + h * 0.2 + 40], [s.cx + (0 - 1) * (s.safe.w * 0.7 / 3), top + h * 0.84]], { color: 'muted', width: 2, at: -1 });
+    s.line([[s.cx + (0 - 1) * (s.safe.w * 0.7 / 3), top + h * 0.2 + 40], [s.cx + (0 - 1) * (s.safe.w * 0.7 / 3), top + h * 0.9]], { color: 'muted', width: 2, at: -1 });
     s.box("Buffer pool", { id: "pool", x: s.cx + (1 - 1) * (s.safe.w * 0.7 / 3), y: top + h * 0.2, w: 220, h: 72, size: 26, color: "yellow", at: 0.08 });
-    s.line([[s.cx + (1 - 1) * (s.safe.w * 0.7 / 3), top + h * 0.2 + 40], [s.cx + (1 - 1) * (s.safe.w * 0.7 / 3), top + h * 0.84]], { color: 'muted', width: 2, at: -1 });
+    s.line([[s.cx + (1 - 1) * (s.safe.w * 0.7 / 3), top + h * 0.2 + 40], [s.cx + (1 - 1) * (s.safe.w * 0.7 / 3), top + h * 0.9]], { color: 'muted', width: 2, at: -1 });
     s.box("Disk", { id: "disk", x: s.cx + (2 - 1) * (s.safe.w * 0.7 / 3), y: top + h * 0.2, w: 220, h: 72, size: 26, color: "green", at: 0.16 });
-    s.line([[s.cx + (2 - 1) * (s.safe.w * 0.7 / 3), top + h * 0.2 + 40], [s.cx + (2 - 1) * (s.safe.w * 0.7 / 3), top + h * 0.84]], { color: 'muted', width: 2, at: -1 });
-    s.arrow([s.cx + (0 - 1) * (s.safe.w * 0.7 / 3), top + h * 0.36 + 0 * Math.min(64, (h * 0.42) / 4)], [s.cx + (1 - 1) * (s.safe.w * 0.7 / 3), top + h * 0.36 + 0 * Math.min(64, (h * 0.42) / 4)], { at: "#lifecycle-focus", label: "get root", labelSize: 26, color: "blue", width: 3, head: 'end' });
-    s.arrow([s.cx + (1 - 1) * (s.safe.w * 0.7 / 3), top + h * 0.36 + 1 * Math.min(64, (h * 0.42) / 4)], [s.cx + (2 - 1) * (s.safe.w * 0.7 / 3), top + h * 0.36 + 1 * Math.min(64, (h * 0.42) / 4)], { at: "#lifecycle-focus", label: "miss: read", labelSize: 26, color: "yellow", width: 3, head: 'end' });
-    s.arrow([s.cx + (2 - 1) * (s.safe.w * 0.7 / 3), top + h * 0.36 + 2 * Math.min(64, (h * 0.42) / 4)], [s.cx + (1 - 1) * (s.safe.w * 0.7 / 3), top + h * 0.36 + 2 * Math.min(64, (h * 0.42) / 4)], { at: "#lifecycle-focus", label: "page", labelSize: 26, color: "green", width: 3, head: 'end' });
-    s.arrow([s.cx + (1 - 1) * (s.safe.w * 0.7 / 3), top + h * 0.36 + 3 * Math.min(64, (h * 0.42) / 4)], [s.cx + (0 - 1) * (s.safe.w * 0.7 / 3), top + h * 0.36 + 3 * Math.min(64, (h * 0.42) / 4)], { at: "#lifecycle-focus", label: "child", labelSize: 26, color: "yellow", width: 3, head: 'end' });
+    s.line([[s.cx + (2 - 1) * (s.safe.w * 0.7 / 3), top + h * 0.2 + 40], [s.cx + (2 - 1) * (s.safe.w * 0.7 / 3), top + h * 0.9]], { color: 'muted', width: 2, at: -1 });
+    s.arrow([s.cx + (0 - 1) * (s.safe.w * 0.7 / 3), top + h * 0.36 + 0 * Math.min(84, (h * 0.46) / 4)], [s.cx + (1 - 1) * (s.safe.w * 0.7 / 3), top + h * 0.36 + 0 * Math.min(84, (h * 0.46) / 4)], { at: "#lifecycle-focus", label: "1. get root", labelSize: 26, color: "blue", labelColor: "blue", width: 3, head: 'end' });
+    s.arrow([s.cx + (1 - 1) * (s.safe.w * 0.7 / 3), top + h * 0.36 + 1 * Math.min(84, (h * 0.46) / 4)], [s.cx + (2 - 1) * (s.safe.w * 0.7 / 3), top + h * 0.36 + 1 * Math.min(84, (h * 0.46) / 4)], { at: "#lifecycle-focus", label: "2. miss: read", labelSize: 26, color: "yellow", labelColor: "accent", width: 3, head: 'end' });
+    s.arrow([s.cx + (2 - 1) * (s.safe.w * 0.7 / 3), top + h * 0.36 + 2 * Math.min(84, (h * 0.46) / 4)], [s.cx + (1 - 1) * (s.safe.w * 0.7 / 3), top + h * 0.36 + 2 * Math.min(84, (h * 0.46) / 4)], { at: "#lifecycle-focus", label: "3. page", labelSize: 26, color: "green", labelColor: "green", width: 3, head: 'end' });
+    s.arrow([s.cx + (1 - 1) * (s.safe.w * 0.7 / 3), top + h * 0.36 + 3 * Math.min(84, (h * 0.46) / 4)], [s.cx + (0 - 1) * (s.safe.w * 0.7 / 3), top + h * 0.36 + 3 * Math.min(84, (h * 0.46) / 4)], { at: "#lifecycle-focus", label: "4. child", labelSize: 26, color: "yellow", labelColor: "accent", width: 3, head: 'end' });
     s.text("Each page read may hit the buffer pool or the disk.", { x: s.cx, y: s.safe.top + 80, size: 24, color: 'muted', align: 'center', at: -1, maxWidth: s.safe.w * 0.78 });
   },
 
@@ -158,7 +187,8 @@ export default {
     s.camera([]);
     // Depth grows with the logarithm of the row count.
     s.text("08", { x: s.safe.left + 46, y: s.safe.top + 40, size: 24, color: 'accent', align: 'left', at: -1 });
-    s.line([[s.safe.left + 46, s.safe.top + 64], [s.safe.left + 136, s.safe.top + 64]], { color: 'accent', width: 3, at: -1 });
+    s.text("/ 11", { x: s.safe.left + 88, y: s.safe.top + 40, size: 24, color: 'muted', align: 'left', at: -1 });
+    s.line([[s.safe.left + 46, s.safe.top + 64], [s.safe.left + 150, s.safe.top + 64]], { color: 'accent', width: 3, at: -1 });
     const {top, h} = s.safe;
     s.text("Page reads for one lookup", { x: s.cx, y: top + 60, size: 34, color: 'muted', align: 'center', at: -1 });
     s.number(4, { x: s.cx, y: top + h * 0.48, size: 110, prefix: "", suffix: " pages", at: 0.2 });
@@ -170,19 +200,38 @@ export default {
     s.camera([]);
     // A quick check.
     s.text("09", { x: s.safe.left + 46, y: s.safe.top + 40, size: 24, color: 'accent', align: 'left', at: -1 });
-    s.line([[s.safe.left + 46, s.safe.top + 64], [s.safe.left + 136, s.safe.top + 64]], { color: 'accent', width: 3, at: -1 });
+    s.text("/ 11", { x: s.safe.left + 88, y: s.safe.top + 40, size: 24, color: 'muted', align: 'left', at: -1 });
+    s.line([[s.safe.left + 46, s.safe.top + 64], [s.safe.left + 150, s.safe.top + 64]], { color: 'accent', width: 3, at: -1 });
     const {top, h} = s.safe;
     s.text("Check yourself", { x: s.cx, y: top + 80, size: 36, color: 'muted', align: 'center', at: -1 });
-    s.text("Why does a B-tree stay shallow?", { x: s.cx, y: top + h * 0.4, size: 48, align: 'center', at: 0 });
+    s.text("Why does a B-tree stay shallow?", { id: 'check-question', x: s.cx, y: top + h * 0.4, size: 48, align: 'center', at: 0 });
+    s.annotate('check-question', { type: 'underline', color: 'accent', padding: 18, at: 0.6 });
+    s.text('answer', { x: s.cx - Math.min(450, s.safe.w * 0.31), y: top + h * 0.7 - 92, size: 24, color: 'green', align: 'left', at: "#check-focus" });
     s.box("Each page branches many ways, so depth grows logarithmically.", { x: s.cx, y: top + h * 0.7, w: Math.min(900, s.safe.w * 0.62), h: 150, size: 38, color: 'green', at: "#check-focus", enter: 'pop' });
+  },
+
+  caveat(s) {
+    s.camera([]);
+    // This is a simplified model.
+    s.text("10", { x: s.safe.left + 46, y: s.safe.top + 40, size: 24, color: 'accent', align: 'left', at: -1 });
+    s.text("/ 11", { x: s.safe.left + 88, y: s.safe.top + 40, size: 24, color: 'muted', align: 'left', at: -1 });
+    s.line([[s.safe.left + 46, s.safe.top + 64], [s.safe.left + 150, s.safe.top + 64]], { color: 'accent', width: 3, at: -1 });
+    const {top, w, h} = s.safe;
+    s.text("What this does not mean", { x: s.cx, y: top + 44, size: 34, color: 'muted', align: 'center', at: -1 });
+    s.icon("triangle-alert", { x: s.cx, y: top + h * 0.25, size: 64, color: 'yellow', at: -1 });
+    s.text("It is not a free scan", { x: s.cx, y: top + h * 0.37, size: 46, align: 'center', at: 0 });
+    s.list(["Pages hold many more keys than drawn","Writes split and merge pages","Every index costs space and write time"], { x: s.cx - w * 0.3, y: top + h * 0.48, size: 32, width: w * 0.6, bullet: 'dash', bulletColor: 'yellow', stagger: 0.8, at: 0.4 });
+    s.note("The win is read latency, not zero cost.", { x: s.cx, y: top + h * 0.86, size: 28, at: "#caveat-focus" });
+    s.text("This is a simplified model.", { x: s.cx, y: s.safe.top + 80, size: 24, color: 'muted', align: 'center', at: -1, maxWidth: s.safe.w * 0.78 });
   },
 
   recap(s) {
     s.camera([]);
     // An index trades writes and space for fast reads.
-    s.text("10", { x: s.safe.left + 46, y: s.safe.top + 40, size: 24, color: 'accent', align: 'left', at: -1 });
-    s.line([[s.safe.left + 46, s.safe.top + 64], [s.safe.left + 136, s.safe.top + 64]], { color: 'accent', width: 3, at: -1 });
+    s.text("11", { x: s.safe.left + 46, y: s.safe.top + 40, size: 24, color: 'accent', align: 'left', at: -1 });
+    s.text("/ 11", { x: s.safe.left + 88, y: s.safe.top + 40, size: 24, color: 'muted', align: 'left', at: -1 });
+    s.line([[s.safe.left + 46, s.safe.top + 64], [s.safe.left + 150, s.safe.top + 64]], { color: 'accent', width: 3, at: -1 });
     s.text("What to remember", { x: s.cx, y: s.safe.top + 60, size: 50, align: 'center', at: -1 });
-    s.list(["A page holds many keys and child pointers","A lookup follows one child per level","Depth grows logarithmically with rows","Indexes speed reads and slow writes"], { x: s.safe.left + s.safe.w * 0.12, y: s.safe.top + s.safe.h * 0.28, size: 38, width: s.safe.w * 0.76, bullet: 'check', bulletColor: 'green', stagger: 1.2, at: 0.4 });
+    s.list(["A page holds many keys and child pointers","A lookup follows one child per level","Depth grows logarithmically with rows","Indexes speed reads and slow writes"], { x: s.safe.left + s.safe.w * 0.12, y: s.safe.top + s.safe.h * 0.28, size: 38, width: s.safe.w * 0.76, bullet: 'number', bulletColor: 'accent', stagger: 1.2, at: 0.4 });
   },
 };

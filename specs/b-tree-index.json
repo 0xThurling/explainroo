@@ -3,12 +3,18 @@
   "summary": "A database index is a shallow tree of pages. Finding one row means following one child per level, not scanning the table.",
   "theme": "studio",
   "audience": "a developer who writes SQL but has not looked inside a storage engine",
-  "prerequisites": ["a basic idea of a database table", "binary search over sorted keys"],
+  "prerequisites": [
+    "a basic idea of a database table",
+    "binary search over sorted keys"
+  ],
   "misconceptions": [
     "an index scans every row",
     "a B-tree keeps the whole table in memory"
   ],
-  "sources": ["Bayer and McCreight, Organization and Maintenance of Large Ordered Indices (1972)", "PostgreSQL documentation: index access methods"],
+  "sources": [
+    "Bayer and McCreight, Organization and Maintenance of Large Ordered Indices (1972)",
+    "PostgreSQL documentation: index access methods"
+  ],
   "check": "Why does a B-tree need only a handful of page reads even for millions of rows?",
   "beats": [
     {
@@ -30,17 +36,55 @@
         "kind": "tree",
         "title": "One index, three levels",
         "root": {
-          "id": "root", "label": "root page", "color": "blue",
+          "id": "root",
+          "label": "root page",
+          "color": "blue",
           "children": [
-            { "id": "i0", "label": "keys < 20", "color": "green", "children": [
-              { "id": "l0", "label": "leaf 0" }, { "id": "l1", "label": "leaf 1" }
-            ] },
-            { "id": "i1", "label": "keys 20-60", "color": "green", "children": [
-              { "id": "l2", "label": "leaf 2" }, { "id": "l3", "label": "leaf 3" }
-            ] },
-            { "id": "i2", "label": "keys > 60", "color": "green", "children": [
-              { "id": "l4", "label": "leaf 4" }, { "id": "l5", "label": "leaf 5" }
-            ] }
+            {
+              "id": "i0",
+              "label": "keys < 20",
+              "color": "green",
+              "children": [
+                {
+                  "id": "l0",
+                  "label": "leaf 0"
+                },
+                {
+                  "id": "l1",
+                  "label": "leaf 1"
+                }
+              ]
+            },
+            {
+              "id": "i1",
+              "label": "keys 20-60",
+              "color": "green",
+              "children": [
+                {
+                  "id": "l2",
+                  "label": "leaf 2"
+                },
+                {
+                  "id": "l3",
+                  "label": "leaf 3"
+                }
+              ]
+            },
+            {
+              "id": "i2",
+              "label": "keys > 60",
+              "color": "green",
+              "children": [
+                {
+                  "id": "l4",
+                  "label": "leaf 4"
+                },
+                {
+                  "id": "l5",
+                  "label": "leaf 5"
+                }
+              ]
+            }
           ]
         },
         "caption": "The real pages hold hundreds of children; two are drawn per node."
@@ -54,10 +98,34 @@
         "kind": "memory",
         "title": "A leaf page",
         "objects": [
-          { "id": "page", "label": "Leaf page", "color": "blue", "fields": ["17 → row 17", "28 → row 28", "33 → row 33", "40 → row 40"] },
-          { "id": "row", "label": "Heap row", "color": "green", "fields": ["id: 28", "email: ana@example.com"] }
+          {
+            "id": "page",
+            "label": "Leaf page",
+            "color": "blue",
+            "fields": [
+              "17 \u2192 row 17",
+              "28 \u2192 row 28",
+              "33 \u2192 row 33",
+              "40 \u2192 row 40"
+            ]
+          },
+          {
+            "id": "row",
+            "label": "Heap row",
+            "color": "green",
+            "fields": [
+              "id: 28",
+              "email: ana@example.com"
+            ]
+          }
         ],
-        "references": [{ "from": "page", "to": "row", "label": "pointer" }],
+        "references": [
+          {
+            "from": "page",
+            "to": "row",
+            "label": "pointer"
+          }
+        ],
         "caption": "The page stores the key and where the row lives, not the whole row."
       }
     },
@@ -68,14 +136,31 @@
       "visual": {
         "kind": "table",
         "title": "The target leaf page",
-        "columns": ["Key", "Pointer"],
-        "rows": [
-          ["17", "row 17"],
-          ["28", "row 28"],
-          ["33", "row 33"],
-          ["40", "row 40"]
+        "columns": [
+          "Key",
+          "Pointer"
         ],
-        "highlight": [1],
+        "rows": [
+          [
+            "17",
+            "row 17"
+          ],
+          [
+            "28",
+            "row 28"
+          ],
+          [
+            "33",
+            "row 33"
+          ],
+          [
+            "40",
+            "row 40"
+          ]
+        ],
+        "highlight": [
+          1
+        ],
         "caption": "The engine scans only this short sorted list."
       }
     },
@@ -89,11 +174,22 @@
         "file": "btree.js",
         "language": "js",
         "code": "let page = root;\nwhile (!page.isLeaf) {\n  page = page.childFor(key);\n}\nconst slot = page.search(key);\nreturn slot ? page.row(slot) : null;",
-        "highlight": [2],
+        "highlight": [
+          2
+        ],
         "variables": [
-          { "name": "key", "value": "28" },
-          { "name": "page", "value": "leaf 3" },
-          { "name": "slot", "value": "1" }
+          {
+            "name": "key",
+            "value": "28"
+          },
+          {
+            "name": "page",
+            "value": "leaf 3"
+          },
+          {
+            "name": "slot",
+            "value": "1"
+          }
         ],
         "caption": "One pass down the tree; no backtracking."
       }
@@ -105,20 +201,68 @@
       "visual": {
         "kind": "tree",
         "title": "The path to key 28",
-        "path": ["root", "i1", "l3"],
+        "path": [
+          "root",
+          "i1",
+          "l3"
+        ],
         "pathColor": "accent",
         "root": {
-          "id": "root", "label": "root page", "color": "blue",
+          "id": "root",
+          "label": "root page",
+          "color": "blue",
           "children": [
-            { "id": "i0", "label": "keys < 20", "color": "muted", "children": [
-              { "id": "l0", "label": "leaf 0", "color": "muted" }, { "id": "l1", "label": "leaf 1", "color": "muted" }
-            ] },
-            { "id": "i1", "label": "keys 20-60", "color": "green", "children": [
-              { "id": "l2", "label": "leaf 2", "color": "muted" }, { "id": "l3", "label": "leaf 3", "color": "green" }
-            ] },
-            { "id": "i2", "label": "keys > 60", "color": "muted", "children": [
-              { "id": "l4", "label": "leaf 4", "color": "muted" }, { "id": "l5", "label": "leaf 5", "color": "muted" }
-            ] }
+            {
+              "id": "i0",
+              "label": "keys < 20",
+              "color": "muted",
+              "children": [
+                {
+                  "id": "l0",
+                  "label": "leaf 0",
+                  "color": "muted"
+                },
+                {
+                  "id": "l1",
+                  "label": "leaf 1",
+                  "color": "muted"
+                }
+              ]
+            },
+            {
+              "id": "i1",
+              "label": "keys 20-60",
+              "color": "green",
+              "children": [
+                {
+                  "id": "l2",
+                  "label": "leaf 2",
+                  "color": "muted"
+                },
+                {
+                  "id": "l3",
+                  "label": "leaf 3",
+                  "color": "green"
+                }
+              ]
+            },
+            {
+              "id": "i2",
+              "label": "keys > 60",
+              "color": "muted",
+              "children": [
+                {
+                  "id": "l4",
+                  "label": "leaf 4",
+                  "color": "muted"
+                },
+                {
+                  "id": "l5",
+                  "label": "leaf 5",
+                  "color": "muted"
+                }
+              ]
+            }
           ]
         },
         "caption": "The highlighted path is the whole lookup."
@@ -132,15 +276,43 @@
         "kind": "timeline",
         "title": "One indexed lookup",
         "actors": [
-          { "id": "query", "label": "Query", "color": "blue" },
-          { "id": "pool", "label": "Buffer pool", "color": "yellow" },
-          { "id": "disk", "label": "Disk", "color": "green" }
+          {
+            "id": "query",
+            "label": "Query",
+            "color": "blue"
+          },
+          {
+            "id": "pool",
+            "label": "Buffer pool",
+            "color": "yellow"
+          },
+          {
+            "id": "disk",
+            "label": "Disk",
+            "color": "green"
+          }
         ],
         "messages": [
-          { "from": "query", "to": "pool", "label": "get root" },
-          { "from": "pool", "to": "disk", "label": "miss: read" },
-          { "from": "disk", "to": "pool", "label": "page" },
-          { "from": "pool", "to": "query", "label": "child" }
+          {
+            "from": "query",
+            "to": "pool",
+            "label": "get root"
+          },
+          {
+            "from": "pool",
+            "to": "disk",
+            "label": "miss: read"
+          },
+          {
+            "from": "disk",
+            "to": "pool",
+            "label": "page"
+          },
+          {
+            "from": "pool",
+            "to": "query",
+            "label": "child"
+          }
         ]
       }
     },
@@ -165,6 +337,23 @@
         "title": "Check yourself",
         "question": "Why does a B-tree stay shallow?",
         "answer": "Each page branches many ways, so depth grows logarithmically."
+      }
+    },
+    {
+      "id": "caveat",
+      "claim": "This is a simplified model.",
+      "narration": "This picture is simplified. Real pages hold many more keys, writes split and merge pages, and every index adds space and write cost.",
+      "visual": {
+        "kind": "caveat",
+        "title": "What this does not mean",
+        "heading": "It is not a free scan",
+        "icon": "triangle-alert",
+        "items": [
+          "Pages hold many more keys than drawn",
+          "Writes split and merge pages",
+          "Every index costs space and write time"
+        ],
+        "caption": "The win is read latency, not zero cost."
       }
     },
     {
