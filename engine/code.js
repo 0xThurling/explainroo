@@ -12,6 +12,7 @@ const KEYWORDS = {
   sh: 'if then else elif fi for while do done case esac in function return export local echo exit sudo cd npm npx node git curl',
   sql: 'select from where join left right inner outer on group by order having limit insert into values update set delete create table index as and or not null is in like count sum avg distinct',
   json: 'true false null',
+  cs: 'abstract as base bool break byte case catch char checked class const continue decimal default delegate do double else enum event explicit extern false finally fixed float for foreach goto if implicit in int interface internal is lock long namespace new null object operator out override params private protected public readonly ref return sbyte sealed short sizeof stackalloc static string struct switch this throw true try typeof uint ulong unchecked unsafe ushort using virtual void volatile while yield async await record init',
 };
 KEYWORDS.ts = KEYWORDS.js + ' interface type enum implements private public readonly as';
 KEYWORDS.jsx = KEYWORDS.js;
@@ -21,6 +22,7 @@ KEYWORDS.shell = KEYWORDS.sh;
 KEYWORDS.python = KEYWORDS.py;
 KEYWORDS.javascript = KEYWORDS.js;
 KEYWORDS.typescript = KEYWORDS.ts;
+KEYWORDS.csharp = KEYWORDS.cs;
 
 const sets = {};
 function keywordSet(lang) {
