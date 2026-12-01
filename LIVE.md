@@ -13,7 +13,11 @@ node bin/explainroo.js live videos/csharp-inheritance --port 4404
 ```
 
 `compose` owns layout, type scale, focus, persistent elements, and cue
-markers. `compose3d` writes the same beats as a Three.js motion document:
+markers. Every scene gets a numbered accent rule, a title, and a short claim
+line under the title when the beat's `claim` differs from its `visual.title`.
+`writeProject` sets `"watermark": false` by default, so the live player does not
+show the explainroo.com mark; set `"watermark": true` in a spec or `video.json`
+to put it back. `compose3d` writes the same beats as a Three.js motion document:
 
 ```bash
 node bin/explainroo.js compose3d specs/csharp-inheritance.json --out /tmp/csharp-3d.json
@@ -130,9 +134,11 @@ show how one indexed lookup stays shallow.
 `examples/perspective-3d` is a generated 3D pinhole/projection explainer with
 screen-space labels, camera focus, a ray fan, and a depth measurement.
 
-`examples/rotation-3d` is a generated 3D transform explainer: a basis group
-rotates a vector about y, component guides appear, the matrix is written in a
-screen panel, and a check question reveals what stays invariant.
+`examples/rotation-3d` is a generated 3D transform explainer with two layers
+of explanation: a basis group rotates a vector about y with a swept-angle arc,
+a ghost of the original vector, new x/z component arrows, a values HUD, and a
+length-invariant beat; later, the matrix columns are shown as the images of the
+basis vectors, followed by a check question.
 
 `examples/https-password` is a generated HTTPS explainer with persistent
 browser/server entities, certificate identity, session keys, ciphertext, and

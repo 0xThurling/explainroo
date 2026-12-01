@@ -1,6 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { compose } from '../src/compose.js';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { compose, writeProject } from '../src/compose.js';
 import { compose3d } from '../src/compose3d.js';
 
 const SPEC = {
@@ -110,4 +113,27 @@ test('compose3d falls back to a screen panel for 2D-first kinds', () => {
   });
   assert.ok(doc.objects.some(object => object.kind === 'screenRect'));
   assert.ok(doc.objects.filter(object => object.kind === 'screenText').length >= 2);
+});
+
+
+test('writeProject turns the watermark off by default', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'explainroo-compose-'));
+  try {
+    writeProject({
+      title: 'No watermark',
+      beats: [{
+        id: 'one',
+        claim: 'A claim below the title.',
+        narration: 'The narration says more.',
+        visual: { kind: 'concept', title: 'A separate title', nodes: [{ id: 'x', label: 'X' }] },
+      }],
+    }, dir);
+    const video = JSON.parse(fs.readFileSync(path.join(dir, 'video.json'), 'utf8'));
+    assert.equal(video.watermark, false);
+    const scenes = fs.readFileSync(path.join(dir, 'scenes.js'), 'utf8');
+    assert.match(scenes, /s\.safe\.top \+ 80/);
+    assert.match(scenes, /A claim below the title\./);
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
 });

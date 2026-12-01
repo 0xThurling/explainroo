@@ -5,15 +5,20 @@ export default {
   classes(s) {
     s.camera([]);
     // A class bundles state and behavior.
+    s.text("01", { x: s.safe.left + 46, y: s.safe.top + 40, size: 24, color: 'accent', align: 'left', at: -1 });
+    s.line([[s.safe.left + 46, s.safe.top + 64], [s.safe.left + 136, s.safe.top + 64]], { color: 'accent', width: 3, at: -1 });
     const {left, top, w, h} = s.safe;
     s.text("Start with a class", { x: s.cx, y: top + 44, size: 34, color: 'muted', align: 'center', at: -1 });
     s.box("animal", { id: "animal", x: s.cx, y: top + h * 0.46, w: Math.min(560, w * 0.58), h: 170, size: 40, color: "accent", width: 4, at: 0, enter: 'pop' });
     s.note("state + behavior in one type", { x: s.cx, y: top + h * 0.82, size: 30, at: "#classes-focus" });
+    s.text("A class bundles state and behavior.", { x: s.cx, y: s.safe.top + 80, size: 24, color: 'muted', align: 'center', at: -1, maxWidth: s.safe.w * 0.78 });
   },
 
   derived(s) {
     s.camera([]);
     // A derived class reuses and specializes a base class.
+    s.text("02", { x: s.safe.left + 46, y: s.safe.top + 40, size: 24, color: 'accent', align: 'left', at: -1 });
+    s.line([[s.safe.left + 46, s.safe.top + 64], [s.safe.left + 136, s.safe.top + 64]], { color: 'accent', width: 3, at: -1 });
     const {left, top, w, h} = s.safe;
     s.text("Reuse through derivation", { x: s.cx, y: top + 44, size: 34, color: 'muted', align: 'center', at: -1 });
     const xs = s.row(2, { width: w * 0.88 });
@@ -24,46 +29,61 @@ export default {
     s.arrow("animal", "dog", { at: "#derived-focus", bend: 0, label: "inherits", labelSide: 'above', labelOffset: 34, labelSize: 26, color: 'muted', width: 4 });
     s.annotate("dog", { type: "underline", color: 'accent', padding: 18, at: "#derived-focus" });
     s.note("the derived type adds to the base", { x: s.cx, y: top + h * 0.86, size: 30, at: "#derived-focus" });
+    s.text("A derived class reuses and specializes a base class.", { x: s.cx, y: s.safe.top + 80, size: 24, color: 'muted', align: 'center', at: -1, maxWidth: s.safe.w * 0.78 });
   },
 
   isa(s) {
     s.camera([]);
     // A Dog is an Animal, but not every Animal is a Dog.
+    s.text("03", { x: s.safe.left + 46, y: s.safe.top + 40, size: 24, color: 'accent', align: 'left', at: -1 });
+    s.line([[s.safe.left + 46, s.safe.top + 64], [s.safe.left + 136, s.safe.top + 64]], { color: 'accent', width: 3, at: -1 });
     const {left: safeLeft, top, w, h} = s.safe;
     s.text("What is-a actually means", { x: s.cx, y: top + 44, size: 34, color: 'muted', align: 'center', at: -1 });
     s.box("Animal", { id: 'left', x: safeLeft + w * 0.25, y: top + h * 0.36, w: Math.min(620, w * 0.4), h: 150, size: 40, color: 'blue', at: -1 });
     s.box("Dog", { id: 'right', x: safeLeft + w * 0.75, y: top + h * 0.36, w: Math.min(620, w * 0.4), h: 150, size: 40, color: 'green', at: -1 });
     s.list(["a general type","shared behavior"], { x: safeLeft + w * 0.08, y: top + h * 0.52, size: 32, width: w * 0.34, bullet: 'dash', at: 0.5 });
     s.list(["a more specific type","adds Bark()"], { x: safeLeft + w * 0.58, y: top + h * 0.52, size: 32, width: w * 0.34, bullet: 'check', at: 0.5 });
+    s.text("A Dog is an Animal, but not every Animal is a Dog.", { x: s.cx, y: s.safe.top + 80, size: 24, color: 'muted', align: 'center', at: -1, maxWidth: s.safe.w * 0.78 });
   },
 
   override(s) {
     s.camera([]);
     // virtual lets a derived class replace a method body.
+    s.text("04", { x: s.safe.left + 46, y: s.safe.top + 40, size: 24, color: 'accent', align: 'left', at: -1 });
+    s.line([[s.safe.left + 46, s.safe.top + 64], [s.safe.left + 136, s.safe.top + 64]], { color: 'accent', width: 3, at: -1 });
     s.text("virtual and override", { x: s.cx, y: s.safe.top + 44, size: 34, color: 'muted', align: 'center', at: -1 });
     s.code("class Animal\n{\n    public virtual void Speak() =>\n        Console.WriteLine(\"...\");\n}\n\nclass Dog : Animal\n{\n    public override void Speak() =>\n        Console.WriteLine(\"Woof\");\n}", { lang: "cs", title: "animals.cs", x: s.cx, y: s.safe.top + s.safe.h * 0.5, w: Math.min(1180, s.safe.w * 0.84), size: 28, lineNumbers: true, highlight: [3,10], at: 0, reveal: 'lines' });
     s.note("same call, different behavior", { x: s.cx, y: s.safe.top + s.safe.h * 0.9, size: 28, at: "#override-focus" });
+    s.text("virtual lets a derived class replace a method body.", { x: s.cx, y: s.safe.top + 80, size: 24, color: 'muted', align: 'center', at: -1, maxWidth: s.safe.w * 0.78 });
   },
 
   basecall(s) {
     s.camera([]);
     // base reaches the base implementation.
+    s.text("05", { x: s.safe.left + 46, y: s.safe.top + 40, size: 24, color: 'accent', align: 'left', at: -1 });
+    s.line([[s.safe.left + 46, s.safe.top + 64], [s.safe.left + 136, s.safe.top + 64]], { color: 'accent', width: 3, at: -1 });
     s.text("reuse the base body", { x: s.cx, y: s.safe.top + 44, size: 34, color: 'muted', align: 'center', at: -1 });
     s.code("public override void Speak()\n{\n    base.Speak();\n    Console.WriteLine(\"Woof\");\n}", { lang: "cs", title: "animals.cs", x: s.cx, y: s.safe.top + s.safe.h * 0.5, w: Math.min(1180, s.safe.w * 0.84), size: 28, lineNumbers: true, highlight: [3], at: 0, reveal: 'lines' });
     s.note("run the base, then specialize", { x: s.cx, y: s.safe.top + s.safe.h * 0.9, size: 28, at: "#basecall-focus" });
+    s.text("base reaches the base implementation.", { x: s.cx, y: s.safe.top + 80, size: 24, color: 'muted', align: 'center', at: -1, maxWidth: s.safe.w * 0.78 });
   },
 
   abstract(s) {
     s.camera([]);
     // abstract members are a contract.
+    s.text("06", { x: s.safe.left + 46, y: s.safe.top + 40, size: 24, color: 'accent', align: 'left', at: -1 });
+    s.line([[s.safe.left + 46, s.safe.top + 64], [s.safe.left + 136, s.safe.top + 64]], { color: 'accent', width: 3, at: -1 });
     s.text("abstract members", { x: s.cx, y: s.safe.top + 44, size: 34, color: 'muted', align: 'center', at: -1 });
     s.code("abstract class Shape\n{\n    public abstract double Area();\n}\n\nclass Circle : Shape\n{\n    public override double Area() =>\n        Math.PI * r * r;\n}", { lang: "cs", title: "shapes.cs", x: s.cx, y: s.safe.top + s.safe.h * 0.5, w: Math.min(1180, s.safe.w * 0.84), size: 28, lineNumbers: true, highlight: [3], at: 0, reveal: 'lines' });
     s.note("the base defines the contract, the derived class supplies the body", { x: s.cx, y: s.safe.top + s.safe.h * 0.9, size: 28, at: "#abstract-focus" });
+    s.text("abstract members are a contract.", { x: s.cx, y: s.safe.top + 80, size: 24, color: 'muted', align: 'center', at: -1, maxWidth: s.safe.w * 0.78 });
   },
 
   polymorphism(s) {
     s.camera([]);
     // A base reference can call a derived override.
+    s.text("07", { x: s.safe.left + 46, y: s.safe.top + 40, size: 24, color: 'accent', align: 'left', at: -1 });
+    s.line([[s.safe.left + 46, s.safe.top + 64], [s.safe.left + 136, s.safe.top + 64]], { color: 'accent', width: 3, at: -1 });
     const {left, top, w, h} = s.safe;
     s.text("polymorphism", { x: s.cx, y: top + 44, size: 34, color: 'muted', align: 'center', at: -1 });
     const xs = s.row(3, { width: w * 0.88 });
@@ -76,11 +96,14 @@ export default {
     s.arrow("obj", "call", { at: "#polymorphism-focus", bend: 0, label: "dispatches to", labelSide: 'above', labelOffset: 34, labelSize: 26, color: 'muted', width: 4 });
     s.annotate("call", { type: "underline", color: 'accent', padding: 18, at: "#polymorphism-focus" });
     s.note("the object decides which override runs", { x: s.cx, y: top + h * 0.86, size: 30, at: "#polymorphism-focus" });
+    s.text("A base reference can call a derived override.", { x: s.cx, y: s.safe.top + 80, size: 24, color: 'muted', align: 'center', at: -1, maxWidth: s.safe.w * 0.78 });
   },
 
   summary(s) {
     s.camera([]);
     // Use inheritance for an is-a relationship.
+    s.text("08", { x: s.safe.left + 46, y: s.safe.top + 40, size: 24, color: 'accent', align: 'left', at: -1 });
+    s.line([[s.safe.left + 46, s.safe.top + 64], [s.safe.left + 136, s.safe.top + 64]], { color: 'accent', width: 3, at: -1 });
     s.text("Remember", { x: s.cx, y: s.safe.top + 60, size: 50, align: 'center', at: -1 });
     s.list(["A derived class reuses an accessible base class.","A Dog is an Animal; not every Animal is a Dog.","virtual and override enable polymorphism.","abstract forces a derived implementation.","Prefer composition for has-a."], { x: s.safe.left + s.safe.w * 0.12, y: s.safe.top + s.safe.h * 0.28, size: 38, width: s.safe.w * 0.76, bullet: 'check', bulletColor: 'green', stagger: 1.2, at: 0.4 });
   },

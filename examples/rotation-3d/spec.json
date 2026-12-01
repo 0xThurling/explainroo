@@ -42,9 +42,21 @@
       "visual": { "kind": "transform" }
     },
     {
+      "id": "length",
+      "claim": "The tip never leaves the circle, so length is unchanged.",
+      "narration": "Notice the circle the tip traces. The tip never leaves it, so the length is exactly the same after the rotation.",
+      "visual": { "kind": "transform" }
+    },
+    {
       "id": "formula",
       "claim": "The matrix is cosines and sines acting on x and z.",
       "narration": "Written out, the matrix is just cosines and sines acting on x and z.",
+      "visual": { "kind": "transform" }
+    },
+    {
+      "id": "columns",
+      "claim": "Each matrix column is where one basis vector lands.",
+      "narration": "Each column of the matrix is simply where one basis vector lands after the rotation. That is the whole matrix.",
       "visual": { "kind": "transform" }
     },
     {

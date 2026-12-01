@@ -5,17 +5,22 @@ export default {
   problem(s) {
     s.camera([]);
     // Plain HTTP exposes the request to the path.
+    s.text("01", { x: s.safe.left + 46, y: s.safe.top + 40, size: 24, color: 'accent', align: 'left', at: -1 });
+    s.line([[s.safe.left + 46, s.safe.top + 64], [s.safe.left + 136, s.safe.top + 64]], { color: 'accent', width: 3, at: -1 });
     const {left: safeLeft, top, w, h} = s.safe;
     s.text("The problem with HTTP", { x: s.cx, y: top + 44, size: 34, color: 'muted', align: 'center', at: -1 });
     s.box("HTTP", { id: 'left', x: safeLeft + w * 0.25, y: top + h * 0.36, w: Math.min(620, w * 0.4), h: 150, size: 40, color: 'blue', at: -1 });
     s.box("HTTPS", { id: 'right', x: safeLeft + w * 0.75, y: top + h * 0.36, w: Math.min(620, w * 0.4), h: 150, size: 40, color: 'green', at: -1 });
     s.list(["password in plain text","any hop can read it"], { x: safeLeft + w * 0.08, y: top + h * 0.52, size: 32, width: w * 0.34, bullet: 'dash', at: 0.5 });
     s.list(["encrypted payload","server identity checked"], { x: safeLeft + w * 0.58, y: top + h * 0.52, size: 32, width: w * 0.34, bullet: 'check', at: 0.5 });
+    s.text("Plain HTTP exposes the request to the path.", { x: s.cx, y: s.safe.top + 80, size: 24, color: 'muted', align: 'center', at: -1, maxWidth: s.safe.w * 0.78 });
   },
 
   identity(s) {
     s.camera([]);
     // HTTPS starts by verifying the server's identity.
+    s.text("02", { x: s.safe.left + 46, y: s.safe.top + 40, size: 24, color: 'accent', align: 'left', at: -1 });
+    s.line([[s.safe.left + 46, s.safe.top + 64], [s.safe.left + 136, s.safe.top + 64]], { color: 'accent', width: 3, at: -1 });
     const {left, top, w, h} = s.safe;
     s.text("Identity before secrets", { x: s.cx, y: top + 44, size: 34, color: 'muted', align: 'center', at: -1 });
     const xs = s.row(5, { width: w * 0.88 });
@@ -29,11 +34,14 @@ export default {
     s.arrow("browser", "cert", { at: "#identity-focus", bend: 0, label: "verifies", labelSide: 'above', labelOffset: 34, labelSize: 26, color: 'muted', width: 4 });
     s.annotate("cert", { type: "underline", color: 'accent', padding: 18, at: "#identity-focus" });
     s.note("the certificate proves the key belongs to this host", { x: s.cx, y: top + h * 0.86, size: 30, at: "#identity-focus" });
+    s.text("HTTPS starts by verifying the server's identity.", { x: s.cx, y: s.safe.top + 80, size: 24, color: 'muted', align: 'center', at: -1, maxWidth: s.safe.w * 0.78 });
   },
 
   keys(s) {
     s.camera([]);
     // Both sides derive a session key that never travels.
+    s.text("03", { x: s.safe.left + 46, y: s.safe.top + 40, size: 24, color: 'accent', align: 'left', at: -1 });
+    s.line([[s.safe.left + 46, s.safe.top + 64], [s.safe.left + 136, s.safe.top + 64]], { color: 'accent', width: 3, at: -1 });
     const {left, top, w, h} = s.safe;
     s.text("Agree on a session key", { x: s.cx, y: top + 44, size: 34, color: 'muted', align: 'center', at: -1 });
     const xs = s.row(5, { width: w * 0.88 });
@@ -47,11 +55,14 @@ export default {
     s.arrow("server", "session", { at: "#keys-focus", bend: -0.9, label: "contributes", labelSide: 'above', labelOffset: 34, labelSize: 26, color: 'muted', width: 4 });
     s.annotate("session", { type: "underline", color: 'accent', padding: 18, at: "#keys-focus" });
     s.note("a shared secret, not a transmitted password", { x: s.cx, y: top + h * 0.86, size: 30, at: "#keys-focus" });
+    s.text("Both sides derive a session key that never travels.", { x: s.cx, y: s.safe.top + 80, size: 24, color: 'muted', align: 'center', at: -1, maxWidth: s.safe.w * 0.78 });
   },
 
   encrypt(s) {
     s.camera([]);
     // The browser encrypts the request with the session key.
+    s.text("04", { x: s.safe.left + 46, y: s.safe.top + 40, size: 24, color: 'accent', align: 'left', at: -1 });
+    s.line([[s.safe.left + 46, s.safe.top + 64], [s.safe.left + 136, s.safe.top + 64]], { color: 'accent', width: 3, at: -1 });
     const {left, top, w, h} = s.safe;
     s.text("Encrypt the request", { x: s.cx, y: top + 44, size: 34, color: 'muted', align: 'center', at: -1 });
     const xs = s.row(5, { width: w * 0.88 });
@@ -65,11 +76,14 @@ export default {
     s.arrow("cipher", "server", { at: "#encrypt-focus", bend: 0, label: "sends", labelSide: 'above', labelOffset: 34, labelSize: 26, color: 'muted', width: 4 });
     s.annotate("cipher", { type: "underline", color: 'accent', padding: 18, at: "#encrypt-focus" });
     s.note("the password is not plain text on the wire", { x: s.cx, y: top + h * 0.86, size: 30, at: "#encrypt-focus" });
+    s.text("The browser encrypts the request with the session key.", { x: s.cx, y: s.safe.top + 80, size: 24, color: 'muted', align: 'center', at: -1, maxWidth: s.safe.w * 0.78 });
   },
 
   decrypt(s) {
     s.camera([]);
     // The server decrypts, then still hashes the password.
+    s.text("05", { x: s.safe.left + 46, y: s.safe.top + 40, size: 24, color: 'accent', align: 'left', at: -1 });
+    s.line([[s.safe.left + 46, s.safe.top + 64], [s.safe.left + 136, s.safe.top + 64]], { color: 'accent', width: 3, at: -1 });
     const {left, top, w, h} = s.safe;
     s.text("At the server", { x: s.cx, y: top + 44, size: 34, color: 'muted', align: 'center', at: -1 });
     const xs = s.row(5, { width: w * 0.88 });
@@ -81,11 +95,14 @@ export default {
     s.arrow("cipher", "server", { at: "#decrypt-focus", bend: 0, label: "decrypts", labelSide: 'above', labelOffset: 34, labelSize: 26, color: 'muted', width: 4 });
     s.annotate("server", { type: "underline", color: 'accent', padding: 18, at: "#decrypt-focus" });
     s.note("HTTPS protects transit; the server still sees the password", { x: s.cx, y: top + h * 0.86, size: 30, at: "#decrypt-focus" });
+    s.text("The server decrypts, then still hashes the password.", { x: s.cx, y: s.safe.top + 80, size: 24, color: 'muted', align: 'center', at: -1, maxWidth: s.safe.w * 0.78 });
   },
 
   integrity(s) {
     s.camera([]);
     // The authentication tag detects changes in transit.
+    s.text("06", { x: s.safe.left + 46, y: s.safe.top + 40, size: 24, color: 'accent', align: 'left', at: -1 });
+    s.line([[s.safe.left + 46, s.safe.top + 64], [s.safe.left + 136, s.safe.top + 64]], { color: 'accent', width: 3, at: -1 });
     const {left, top, w, h} = s.safe;
     s.text("Tamper detection", { x: s.cx, y: top + 44, size: 34, color: 'muted', align: 'center', at: -1 });
     const xs = s.row(5, { width: w * 0.88 });
@@ -99,11 +116,14 @@ export default {
     s.arrow("cipher", "server", { at: "#integrity-focus", bend: 0, label: "checks tag", labelSide: 'above', labelOffset: 34, labelSize: 26, color: 'muted', width: 4 });
     s.annotate("cipher", { type: "underline", color: 'accent', padding: 18, at: "#integrity-focus" });
     s.note("integrity is not the same as trustworthiness", { x: s.cx, y: top + h * 0.86, size: 30, at: "#integrity-focus" });
+    s.text("The authentication tag detects changes in transit.", { x: s.cx, y: s.safe.top + 80, size: 24, color: 'muted', align: 'center', at: -1, maxWidth: s.safe.w * 0.78 });
   },
 
   check(s) {
     s.camera([]);
     // A quick check.
+    s.text("07", { x: s.safe.left + 46, y: s.safe.top + 40, size: 24, color: 'accent', align: 'left', at: -1 });
+    s.line([[s.safe.left + 46, s.safe.top + 64], [s.safe.left + 136, s.safe.top + 64]], { color: 'accent', width: 3, at: -1 });
     const {top, h} = s.safe;
     s.text("Check yourself", { x: s.cx, y: top + 80, size: 36, color: 'muted', align: 'center', at: -1 });
     s.text("What does the certificate actually prove?", { x: s.cx, y: top + h * 0.4, size: 48, align: 'center', at: 0 });
@@ -113,6 +133,8 @@ export default {
   summary(s) {
     s.camera([]);
     // HTTPS protects the wire, not the server from you.
+    s.text("08", { x: s.safe.left + 46, y: s.safe.top + 40, size: 24, color: 'accent', align: 'left', at: -1 });
+    s.line([[s.safe.left + 46, s.safe.top + 64], [s.safe.left + 136, s.safe.top + 64]], { color: 'accent', width: 3, at: -1 });
     s.text("What HTTPS does and does not do", { x: s.cx, y: s.safe.top + 60, size: 50, align: 'center', at: -1 });
     s.list(["It encrypts the request on the network.","It verifies the server's identity.","It detects changes in transit.","The server still sees the password.","A padlock is not a trust rating."], { x: s.safe.left + s.safe.w * 0.12, y: s.safe.top + s.safe.h * 0.28, size: 38, width: s.safe.w * 0.76, bullet: 'check', bulletColor: 'green', stagger: 1.2, at: 0.4 });
     s.note("What does the certificate prove? Identity, not honesty.", { x: s.cx, y: s.safe.top + s.safe.h * 0.82, size: 28, at: "#summary-focus" });

@@ -5,6 +5,8 @@ export default {
   definition(s) {
     s.camera([]);
     // An index is a separate, sorted structure that points at rows.
+    s.text("01", { x: s.safe.left + 46, y: s.safe.top + 40, size: 24, color: 'accent', align: 'left', at: -1 });
+    s.line([[s.safe.left + 46, s.safe.top + 64], [s.safe.left + 136, s.safe.top + 64]], { color: 'accent', width: 3, at: -1 });
     const {top, h} = s.safe;
     s.text("B-tree index", { x: s.cx, y: top + h * 0.34, size: 64, align: 'center', at: -1 });
     s.line([[s.cx - 150, top + h * 0.42], [s.cx + 150, top + h * 0.42]], { color: 'accent', width: 4, at: 0.1 });
@@ -15,6 +17,8 @@ export default {
   structure(s) {
     s.camera([]);
     // The tree is wide and shallow, not deep.
+    s.text("02", { x: s.safe.left + 46, y: s.safe.top + 40, size: 24, color: 'accent', align: 'left', at: -1 });
+    s.line([[s.safe.left + 46, s.safe.top + 64], [s.safe.left + 136, s.safe.top + 64]], { color: 'accent', width: 3, at: -1 });
     const {top, w, h} = s.safe;
     s.text("One index, three levels", { x: s.cx, y: top + 44, size: 34, color: 'muted', align: 'center', at: -1 });
     s.box("root page", { id: "root", x: s.cx + (2.5 - 2.5) * Math.min(220, w * 0.7 / 6), y: top + h * 0.22 + 0 * Math.min(140, h * 0.2), w: 210, h: 74, size: 26, color: "blue", at: 0 });
@@ -37,11 +41,14 @@ export default {
     s.arrow("root", "i1", { at: "#structure-focus", color: "muted", width: 3 });
     s.arrow("root", "i2", { at: "#structure-focus", color: "muted", width: 3 });
     s.note("The real pages hold hundreds of children; two are drawn per node.", { x: s.cx, y: top + h * 0.9, size: 28, at: "#structure-focus" });
+    s.text("The tree is wide and shallow, not deep.", { x: s.cx, y: s.safe.top + 80, size: 24, color: 'muted', align: 'center', at: -1, maxWidth: s.safe.w * 0.78 });
   },
 
   page(s) {
     s.camera([]);
     // A leaf page is an array of key and pointer slots.
+    s.text("03", { x: s.safe.left + 46, y: s.safe.top + 40, size: 24, color: 'accent', align: 'left', at: -1 });
+    s.line([[s.safe.left + 46, s.safe.top + 64], [s.safe.left + 136, s.safe.top + 64]], { color: 'accent', width: 3, at: -1 });
     const {top, w, h} = s.safe;
     s.text("A leaf page", { x: s.cx, y: top + 44, size: 34, color: 'muted', align: 'center', at: -1 });
     s.box("Leaf page", { id: "page", x: s.cx + (0 - 0.5) * (Math.min(340, (w - 96 * 1) / 2) + 96), y: top + h * 0.33, w: Math.min(340, (w - 96 * 1) / 2), h: 88, size: 34, color: "blue", at: -1 });
@@ -54,11 +61,14 @@ export default {
     s.text("email: ana@example.com", { x: s.cx + (1 - 0.5) * (Math.min(340, (w - 96 * 1) / 2) + 96), y: top + h * 0.33 + 80 + 1 * 36, size: 24, color: 'ink', align: 'center', at: 0.24 });
     s.arrow("page", "row", { at: "#page-focus", label: "pointer", labelSize: 24, labelSide: 'above', color: 'muted' });
     s.note("The page stores the key and where the row lives, not the whole row.", { x: s.cx, y: top + h * 0.84, size: 28, at: "#page-focus" });
+    s.text("A leaf page is an array of key and pointer slots.", { x: s.cx, y: s.safe.top + 80, size: 24, color: 'muted', align: 'center', at: -1, maxWidth: s.safe.w * 0.78 });
   },
 
   leaf(s) {
     s.camera([]);
     // A lookup narrows to one leaf by comparison.
+    s.text("04", { x: s.safe.left + 46, y: s.safe.top + 40, size: 24, color: 'accent', align: 'left', at: -1 });
+    s.line([[s.safe.left + 46, s.safe.top + 64], [s.safe.left + 136, s.safe.top + 64]], { color: 'accent', width: 3, at: -1 });
     const {top, h} = s.safe;
     s.text("The target leaf page", { x: s.cx, y: top + 44, size: 34, color: 'muted', align: 'center', at: -1 });
     const cells = s.grid(2, 5, { x: s.cx, y: s.safe.top + s.safe.h * 0.52, w: s.safe.w * 0.78, h: s.safe.h * 0.56 });
@@ -77,22 +87,28 @@ export default {
     s.text("40", { x: cells[8].x, y: cells[8].y, size: 26, align: 'center', color: "ink", at: 0.2 + 3 * 0.35 });
     s.text("row 40", { x: cells[9].x, y: cells[9].y, size: 26, align: 'center', color: "ink", at: 0.2 + 3 * 0.35 });
     s.note("The engine scans only this short sorted list.", { x: s.cx, y: top + h * 0.9, size: 28, at: "#leaf-focus" });
+    s.text("A lookup narrows to one leaf by comparison.", { x: s.cx, y: s.safe.top + 80, size: 24, color: 'muted', align: 'center', at: -1, maxWidth: s.safe.w * 0.78 });
   },
 
   algorithm(s) {
     s.camera([]);
     // The algorithm is a loop with one branch per level.
+    s.text("05", { x: s.safe.left + 46, y: s.safe.top + 40, size: 24, color: 'accent', align: 'left', at: -1 });
+    s.line([[s.safe.left + 46, s.safe.top + 64], [s.safe.left + 136, s.safe.top + 64]], { color: 'accent', width: 3, at: -1 });
     const {top, w, h} = s.safe;
     s.text("find(key)", { x: s.cx, y: top + 44, size: 34, color: 'muted', align: 'center', at: -1 });
     s.code("let page = root;\nwhile (!page.isLeaf) {\n  page = page.childFor(key);\n}\nconst slot = page.search(key);\nreturn slot ? page.row(slot) : null;", { lang: "js", title: "btree.js", x: s.cx - w * 0.16, y: top + h * 0.52, w: Math.min(1000, w * 0.56), size: 26, lineNumbers: true, highlight: [2], at: 0 });
     s.box('state', { x: s.cx + w * 0.3, y: top + h * 0.38, w: Math.min(420, w * 0.25), h: 100, size: 30, color: 'green', at: 0.2 });
     s.list(["key = 28","page = leaf 3","slot = 1"], { x: s.cx + w * 0.2, y: top + h * 0.5, size: 26, width: w * 0.22, bullet: 'dash', at: "#algorithm-focus" });
     s.note("One pass down the tree; no backtracking.", { x: s.cx, y: top + h * 0.88, size: 28, at: "#algorithm-focus" });
+    s.text("The algorithm is a loop with one branch per level.", { x: s.cx, y: s.safe.top + 80, size: 24, color: 'muted', align: 'center', at: -1, maxWidth: s.safe.w * 0.78 });
   },
 
   path(s) {
     s.camera([]);
     // Only the nodes on the path are read.
+    s.text("06", { x: s.safe.left + 46, y: s.safe.top + 40, size: 24, color: 'accent', align: 'left', at: -1 });
+    s.line([[s.safe.left + 46, s.safe.top + 64], [s.safe.left + 136, s.safe.top + 64]], { color: 'accent', width: 3, at: -1 });
     const {top, w, h} = s.safe;
     s.text("The path to key 28", { x: s.cx, y: top + 44, size: 34, color: 'muted', align: 'center', at: -1 });
     s.box("root page", { id: "root", x: s.cx + (2.5 - 2.5) * Math.min(220, w * 0.7 / 6), y: top + h * 0.22 + 0 * Math.min(140, h * 0.2), w: 210, h: 74, size: 26, color: "accent", at: 0 });
@@ -115,11 +131,14 @@ export default {
     s.arrow("root", "i1", { at: "#path-focus", color: "accent", width: 5 });
     s.arrow("root", "i2", { at: "#path-focus", color: "muted", width: 3 });
     s.note("The highlighted path is the whole lookup.", { x: s.cx, y: top + h * 0.9, size: 28, at: "#path-focus" });
+    s.text("Only the nodes on the path are read.", { x: s.cx, y: s.safe.top + 80, size: 24, color: 'muted', align: 'center', at: -1, maxWidth: s.safe.w * 0.78 });
   },
 
   lifecycle(s) {
     s.camera([]);
     // Each page read may hit the buffer pool or the disk.
+    s.text("07", { x: s.safe.left + 46, y: s.safe.top + 40, size: 24, color: 'accent', align: 'left', at: -1 });
+    s.line([[s.safe.left + 46, s.safe.top + 64], [s.safe.left + 136, s.safe.top + 64]], { color: 'accent', width: 3, at: -1 });
     const {top, w, h} = s.safe;
     s.text("One indexed lookup", { x: s.cx, y: top + 44, size: 34, color: 'muted', align: 'center', at: -1 });
     s.box("Query", { id: "query", x: s.cx + (0 - 1) * (s.safe.w * 0.7 / 3), y: top + h * 0.2, w: 220, h: 72, size: 26, color: "blue", at: 0 });
@@ -128,24 +147,30 @@ export default {
     s.line([[s.cx + (1 - 1) * (s.safe.w * 0.7 / 3), top + h * 0.2 + 40], [s.cx + (1 - 1) * (s.safe.w * 0.7 / 3), top + h * 0.84]], { color: 'muted', width: 2, at: -1 });
     s.box("Disk", { id: "disk", x: s.cx + (2 - 1) * (s.safe.w * 0.7 / 3), y: top + h * 0.2, w: 220, h: 72, size: 26, color: "green", at: 0.16 });
     s.line([[s.cx + (2 - 1) * (s.safe.w * 0.7 / 3), top + h * 0.2 + 40], [s.cx + (2 - 1) * (s.safe.w * 0.7 / 3), top + h * 0.84]], { color: 'muted', width: 2, at: -1 });
-    s.arrow([s.cx + (0 - 1) * (s.safe.w * 0.7 / 3), top + h * 0.36 + 0 * Math.min(64, (h * 0.42) / 4)], [s.cx + (1 - 1) * (s.safe.w * 0.7 / 3), top + h * 0.36 + 0 * Math.min(64, (h * 0.42) / 4)], { at: "#lifecycle-focus", label: "get root", labelSize: 26, color: 'accent', width: 3, head: 'end' });
-    s.arrow([s.cx + (1 - 1) * (s.safe.w * 0.7 / 3), top + h * 0.36 + 1 * Math.min(64, (h * 0.42) / 4)], [s.cx + (2 - 1) * (s.safe.w * 0.7 / 3), top + h * 0.36 + 1 * Math.min(64, (h * 0.42) / 4)], { at: "#lifecycle-focus", label: "miss: read", labelSize: 26, color: 'accent', width: 3, head: 'end' });
-    s.arrow([s.cx + (2 - 1) * (s.safe.w * 0.7 / 3), top + h * 0.36 + 2 * Math.min(64, (h * 0.42) / 4)], [s.cx + (1 - 1) * (s.safe.w * 0.7 / 3), top + h * 0.36 + 2 * Math.min(64, (h * 0.42) / 4)], { at: "#lifecycle-focus", label: "page", labelSize: 26, color: 'accent', width: 3, head: 'end' });
-    s.arrow([s.cx + (1 - 1) * (s.safe.w * 0.7 / 3), top + h * 0.36 + 3 * Math.min(64, (h * 0.42) / 4)], [s.cx + (0 - 1) * (s.safe.w * 0.7 / 3), top + h * 0.36 + 3 * Math.min(64, (h * 0.42) / 4)], { at: "#lifecycle-focus", label: "child", labelSize: 26, color: 'accent', width: 3, head: 'end' });
+    s.arrow([s.cx + (0 - 1) * (s.safe.w * 0.7 / 3), top + h * 0.36 + 0 * Math.min(64, (h * 0.42) / 4)], [s.cx + (1 - 1) * (s.safe.w * 0.7 / 3), top + h * 0.36 + 0 * Math.min(64, (h * 0.42) / 4)], { at: "#lifecycle-focus", label: "get root", labelSize: 26, color: "blue", width: 3, head: 'end' });
+    s.arrow([s.cx + (1 - 1) * (s.safe.w * 0.7 / 3), top + h * 0.36 + 1 * Math.min(64, (h * 0.42) / 4)], [s.cx + (2 - 1) * (s.safe.w * 0.7 / 3), top + h * 0.36 + 1 * Math.min(64, (h * 0.42) / 4)], { at: "#lifecycle-focus", label: "miss: read", labelSize: 26, color: "yellow", width: 3, head: 'end' });
+    s.arrow([s.cx + (2 - 1) * (s.safe.w * 0.7 / 3), top + h * 0.36 + 2 * Math.min(64, (h * 0.42) / 4)], [s.cx + (1 - 1) * (s.safe.w * 0.7 / 3), top + h * 0.36 + 2 * Math.min(64, (h * 0.42) / 4)], { at: "#lifecycle-focus", label: "page", labelSize: 26, color: "green", width: 3, head: 'end' });
+    s.arrow([s.cx + (1 - 1) * (s.safe.w * 0.7 / 3), top + h * 0.36 + 3 * Math.min(64, (h * 0.42) / 4)], [s.cx + (0 - 1) * (s.safe.w * 0.7 / 3), top + h * 0.36 + 3 * Math.min(64, (h * 0.42) / 4)], { at: "#lifecycle-focus", label: "child", labelSize: 26, color: "yellow", width: 3, head: 'end' });
+    s.text("Each page read may hit the buffer pool or the disk.", { x: s.cx, y: s.safe.top + 80, size: 24, color: 'muted', align: 'center', at: -1, maxWidth: s.safe.w * 0.78 });
   },
 
   depth(s) {
     s.camera([]);
     // Depth grows with the logarithm of the row count.
+    s.text("08", { x: s.safe.left + 46, y: s.safe.top + 40, size: 24, color: 'accent', align: 'left', at: -1 });
+    s.line([[s.safe.left + 46, s.safe.top + 64], [s.safe.left + 136, s.safe.top + 64]], { color: 'accent', width: 3, at: -1 });
     const {top, h} = s.safe;
     s.text("Page reads for one lookup", { x: s.cx, y: top + 60, size: 34, color: 'muted', align: 'center', at: -1 });
     s.number(4, { x: s.cx, y: top + h * 0.48, size: 110, prefix: "", suffix: " pages", at: 0.2 });
     s.note("A few hundred children per page gives billions of leaves in four levels.", { x: s.cx, y: top + h * 0.8, size: 30, at: "#depth-focus" });
+    s.text("Depth grows with the logarithm of the row count.", { x: s.cx, y: s.safe.top + 96, size: 24, color: 'muted', align: 'center', at: -1, maxWidth: s.safe.w * 0.78 });
   },
 
   check(s) {
     s.camera([]);
     // A quick check.
+    s.text("09", { x: s.safe.left + 46, y: s.safe.top + 40, size: 24, color: 'accent', align: 'left', at: -1 });
+    s.line([[s.safe.left + 46, s.safe.top + 64], [s.safe.left + 136, s.safe.top + 64]], { color: 'accent', width: 3, at: -1 });
     const {top, h} = s.safe;
     s.text("Check yourself", { x: s.cx, y: top + 80, size: 36, color: 'muted', align: 'center', at: -1 });
     s.text("Why does a B-tree stay shallow?", { x: s.cx, y: top + h * 0.4, size: 48, align: 'center', at: 0 });
@@ -155,6 +180,8 @@ export default {
   recap(s) {
     s.camera([]);
     // An index trades writes and space for fast reads.
+    s.text("10", { x: s.safe.left + 46, y: s.safe.top + 40, size: 24, color: 'accent', align: 'left', at: -1 });
+    s.line([[s.safe.left + 46, s.safe.top + 64], [s.safe.left + 136, s.safe.top + 64]], { color: 'accent', width: 3, at: -1 });
     s.text("What to remember", { x: s.cx, y: s.safe.top + 60, size: 50, align: 'center', at: -1 });
     s.list(["A page holds many keys and child pointers","A lookup follows one child per level","Depth grows logarithmically with rows","Indexes speed reads and slow writes"], { x: s.safe.left + s.safe.w * 0.12, y: s.safe.top + s.safe.h * 0.28, size: 38, width: s.safe.w * 0.76, bullet: 'check', bulletColor: 'green', stagger: 1.2, at: 0.4 });
   },

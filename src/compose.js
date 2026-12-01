@@ -247,7 +247,8 @@ function timelineScene(beat, focusAt) {
     const from = actors.findIndex(actor => actor.id === message.from);
     const to = actors.findIndex(actor => actor.id === message.to);
     const y = `top + h * 0.36 + ${i} * Math.min(64, (h * 0.42) / ${Math.max(1, (v.messages ?? []).length)})`;
-    code += `    s.arrow([${xs[from] ?? 's.cx'}, ${y}], [${xs[to] ?? 's.cx'}, ${y}], { at: ${js(focusAt)}, label: ${js(message.label ?? '')}, labelSize: 26, color: 'accent', width: 3, head: 'end' });\n`;
+    const tone = color(message.color ?? actors[from]?.color, 'accent');
+    code += `    s.arrow([${xs[from] ?? 's.cx'}, ${y}], [${xs[to] ?? 's.cx'}, ${y}], { at: ${js(focusAt)}, label: ${js(message.label ?? '')}, labelSize: 26, color: ${js(tone)}, width: 3, head: 'end' });\n`;
   });
   return code;
 }
@@ -420,6 +421,27 @@ function annotatedScene(beat, focusAt) {
   return code;
 }
 
+
+// Shared editorial chrome: a scene number and accent rule at the top-left.
+// The numbered sequence gives a live explainer a sense of progress without
+// competing with the centred scene title.
+function sceneChrome(index) {
+  const label = String(index + 1).padStart(2, '0');
+  return `    s.text(${js(label)}, { x: s.safe.left + 46, y: s.safe.top + 40, size: 24, color: 'accent', align: 'left', at: -1 });\n`
+    + `    s.line([[s.safe.left + 46, s.safe.top + 64], [s.safe.left + 136, s.safe.top + 64]], { color: 'accent', width: 3, at: -1 });\n`;
+}
+
+// A claim line under the title. The narration says the long version; the
+// claim gives the viewer one sentence to hold while the picture changes.
+function claimLine(beat, visual) {
+  const skip = new Set(['check', 'takeaways', 'definition']);
+  if (skip.has(visual.kind)) return '';
+  const title = visual.title ?? beat.claim;
+  if (!beat.claim || beat.claim === title) return '';
+  const y = visual.kind === 'number' ? 's.safe.top + 96' : 's.safe.top + 80';
+  return `    s.text(${js(beat.claim)}, { x: s.cx, y: ${y}, size: 24, color: 'muted', align: 'center', at: -1, maxWidth: s.safe.w * 0.78 });\n`;
+}
+
 export function lintSpec(spec) {
   const warnings = [];
   if (!spec.audience) warnings.push('missing audience');
@@ -452,6 +474,7 @@ export function compose(spec) {
     sections.push(`## ${id}\n${markerAfterFirstSentence(beat.narration, id)}`);
     let body = `  ${id}(s) {\n${beat.visual.camera === 'focus' ? '' : '    s.camera([]);\n'}`;
     body += `    // ${beat.claim ?? ''}\n`;
+    body += sceneChrome(index);
     if (visual.kind === 'concept') body += concept(spec, beat, id, focusAt, previousVisible);
     else if (visual.kind === 'flow') body += flow(spec, beat, id, focusAt, previousVisible);
     else if (visual.kind === 'compare') body += compare(spec, beat, id, focusAt);
@@ -473,6 +496,7 @@ export function compose(spec) {
     else if (visual.kind === 'table') body += tableScene(beat, focusAt);
     else if (visual.kind === 'definition') body += definitionScene(beat, focusAt);
     else if (visual.kind === 'annotated') body += annotatedScene(beat, focusAt);
+    body += claimLine(beat, visual);
     body += `  },`;
     scenes.push(body);
     const currentIds = visual.visible ?? (visual.nodes ?? []).map(node => node.id ?? node);
@@ -501,6 +525,7 @@ export function writeProject(spec, outDir) {
     captions: spec.captions ?? video.captions ?? 'auto',
     defaults: video.defaults ?? '0.6',
     ...video,
+    watermark: spec.watermark ?? video.watermark ?? false,
   };
   fs.writeFileSync(videoPath, JSON.stringify(video, null, 2) + '\n', 'utf8');
   return { dir, ...result };
