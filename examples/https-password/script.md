@@ -20,5 +20,8 @@ Only the server can decrypt the request. [#decrypt-focus] The password exists in
 ## integrity
 The tag proves the request was not changed in transit. [#integrity-focus] It does not prove the site is honest.
 
+## check
+Before the recap, what does the certificate prove? [#check-focus]
+
 ## summary
 So HTTPS protects the wire, verifies the server, and detects tampering. [#summary-focus] It does not hide the password from the server, and a padlock does not prove the site is honest.

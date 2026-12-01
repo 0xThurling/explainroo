@@ -101,6 +101,15 @@ export default {
     s.note("integrity is not the same as trustworthiness", { x: s.cx, y: top + h * 0.86, size: 30, at: "#integrity-focus" });
   },
 
+  check(s) {
+    s.camera([]);
+    // A quick check.
+    const {top, h} = s.safe;
+    s.text("Check yourself", { x: s.cx, y: top + 80, size: 36, color: 'muted', align: 'center', at: -1 });
+    s.text("What does the certificate actually prove?", { x: s.cx, y: top + h * 0.4, size: 48, align: 'center', at: 0 });
+    s.box("Identity, not honesty.", { x: s.cx, y: top + h * 0.7, w: Math.min(900, s.safe.w * 0.62), h: 150, size: 38, color: 'green', at: "#check-focus", enter: 'pop' });
+  },
+
   summary(s) {
     s.camera([]);
     // HTTPS protects the wire, not the server from you.

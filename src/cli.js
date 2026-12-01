@@ -42,7 +42,7 @@ import { applyCut, formatCut, writeCut } from './cut.js';
 import { videoSheet, videoStills } from './video-frames.js';
 import { LIKENESS_FLAGS, avatarList, consentRule, formatAvatars, formatPresenter, makePresenter } from './presenter.js';
 import { addFormat, addPlan, findFormat, formatAdded, formatEntry, formatList, formatPlan, listFormats, startFromFormat } from './formats.js';
-import { writeProject } from './compose.js';
+import { lintSpec, writeProject } from './compose.js';
 import { writeDocument } from './compose3d.js';
 
 // Paid voices that can list what a key may use, each with its own flag.
@@ -973,6 +973,7 @@ async function composeProject(file, flags, log) {
   const spec = JSON.parse(fs.readFileSync(file, 'utf8'));
   const out = textFlag(flags, 'out') || spec.project;
   if (!out) throw new ProjectError('compose: pass --out <project> or set "project" in the spec');
+  for (const warning of lintSpec(spec)) log(`spec warning: ${warning}`);
   let result = writeProject(spec, out);
   log(`composed ${result.dir}`);
   log(`next: explainroo live ${path.relative(process.cwd(), result.dir) || result.dir}`);

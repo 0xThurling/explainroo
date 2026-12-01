@@ -1,0 +1,12 @@
+{
+  "title": "How perspective projection works",
+  "engine": "3d",
+  "scene": {"kind": "projection"},
+  "beats": [
+    {"id": "setup", "narration": "A pinhole camera has one tiny opening. The opening is the only path light can take."},
+    {"id": "rays", "narration": "Every point on the object sends one ray through the opening."},
+    {"id": "projection", "narration": "The rays land on the image plane behind it, forming an image."},
+    {"id": "depth", "narration": "The depth from the opening to the plane sets the scale of that image."},
+    {"id": "camera", "narration": "Move the camera and the projection stays consistent."}
+  ]
+}

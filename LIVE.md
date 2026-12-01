@@ -70,6 +70,9 @@ renders an MP4.
 `examples/csharp-inheritance` is a generated C# explainer with code,
 `virtual`/`override`, abstract members, polymorphism, and a worked recap.
 
+`examples/perspective-3d` is a generated 3D pinhole/projection explainer with
+screen-space labels, camera focus, a ray fan, and a depth measurement.
+
 `examples/https-password` is a generated HTTPS explainer with persistent
 browser/server entities, certificate identity, session keys, ciphertext, and
 the limits of transport security.

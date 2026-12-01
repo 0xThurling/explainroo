@@ -18,8 +18,52 @@ const COLORS = {
 const color = (name, fallback = 'blue') => COLORS[name] ?? COLORS[fallback] ?? '#6e9bff';
 const ident = value => String(value).replace(/[^A-Za-z0-9_]/g, '_').replace(/^[0-9]/, '_$&') || 'beat';
 
+function projectionDocument(spec) {
+  const cues = spec.beats.map(beat => ({ id: ident(beat.id), text: beat.narration }));
+  const cue = id => ({ cue: id });
+  const doc = {
+    version: 1,
+    background: '#12151c',
+    shadows: false,
+    camera: { position: [10, 7, 12.5], lookAt: [0, 0, 3.2], fov: 38 },
+    grid: { size: 18, divisions: 18, color: '#242b38' },
+    narration: cues,
+    objects: [
+      { id: 'pinhole', kind: 'sphere', position: [0, 0, 0], radius: 0.13, color: '#44d7c4', opacity: 0 },
+      { id: 'image-plane', kind: 'plane', position: [0, 0, 2], size: [4.6, 4], color: '#8fb6ff', opacity: 0 },
+      {
+        id: 'object', kind: 'polygon',
+        points: [[-1.2, -1.2, 6], [1.2, -1.2, 6], [1.2, 1.2, 6], [-1.2, 1.2, 6]],
+        fill: '#e879b9', stroke: '#e879b9', opacity: 0,
+      },
+      { id: 'formula', kind: 'math', tex: "x' = d \\cdot x / z", at: [-820, 400], size: 42, color: '#f3f4f6', opacity: 0 },
+      { id: 'hint', kind: 'screenText', text: 'one point on the object, one ray through the opening', at: [-820, -440], size: 22, color: '#7c8db5', opacity: 0 },
+    ],
+    relations: [
+      { kind: 'fan', id: 'rays', from: 'pinhole', to: 'object', color: '#6e9bff', opacity: 0.9, revealAt: { cue: 'rays' }, stagger: 0.12, duration: 0.8 },
+      { kind: 'project', id: 'projection', from: 'object', through: 'pinhole', plane: 'image-plane', color: '#44d7c4', fill: '#44d7c4', opacity: 0.55, revealAt: { cue: 'projection' }, duration: 0.5, highlight: true },
+      { kind: 'measure', id: 'depth', from: [0, 0, 0], to: [0, 0, 2], offset: [0, -1.95, 0], label: 'd', labelSize: 14, color: '#9aa1ab', revealAt: { cue: 'depth' } },
+      { kind: 'label', target: 'pinhole', text: 'pinhole', mode: 'screen', screenOffset: [90, 50], color: '#44d7c4', revealAt: { cue: 'setup' } },
+      { kind: 'label', target: 'image-plane', text: 'image plane', mode: 'screen', screenOffset: [-300, 190], color: '#8fb6ff', revealAt: { cue: 'setup', offset: 0.4 } },
+      { kind: 'label', target: 'object', text: 'object', mode: 'screen', screenOffset: [0, 180], color: '#e879b9', revealAt: { cue: 'rays' } },
+    ],
+    actions: [
+      { target: 'pinhole', property: 'opacity', at: cue('setup'), duration: 0.5, from: 0, to: 1 },
+      { target: 'pinhole', property: 'scale', at: cue('setup'), duration: 0.6, from: 0.4, to: 1, easing: 'easeOutBack' },
+      { target: 'image-plane', property: 'opacity', at: { cue: 'setup', offset: 0.35 }, duration: 0.6, from: 0, to: 0.14 },
+      { target: 'object', property: 'opacity', at: { cue: 'setup', offset: 0.65 }, duration: 0.6, from: 0, to: 0.5 },
+      { target: 'formula', property: 'opacity', at: cue('depth'), duration: 0.5, from: 0, to: 1 },
+      { target: 'hint', property: 'opacity', at: cue('rays'), duration: 0.4, from: 0, to: 1 },
+      { target: 'object', property: 'color', at: cue('projection'), duration: 0.5, to: '#e879b9' },
+    ],
+    cameraCues: [{ at: cue('camera'), focus: ['object', 'image-plane', 'pinhole'], padding: 1.5, duration: 2, fov: 34 }],
+  };
+  return doc;
+}
+
 export function compose3d(spec) {
   if (!Array.isArray(spec.beats) || !spec.beats.length) throw new Error('compose3d: beats must be a non-empty array');
+  if (spec.scene?.kind === 'projection') return projectionDocument(spec);
   const doc = {
     version: 1,
     background: '#12151c',

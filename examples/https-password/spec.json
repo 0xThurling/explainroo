@@ -215,6 +215,17 @@
       }
     },
     {
+      "id": "check",
+      "claim": "A quick check.",
+      "narration": "Before the recap, what does the certificate prove?",
+      "visual": {
+        "kind": "check",
+        "title": "Check yourself",
+        "question": "What does the certificate actually prove?",
+        "answer": "Identity, not honesty."
+      }
+    },
+    {
       "id": "summary",
       "claim": "HTTPS protects the wire, not the server from you.",
       "narration": "So HTTPS protects the wire, verifies the server, and detects tampering. It does not hide the password from the server, and a padlock does not prove the site is honest.",
@@ -231,5 +242,6 @@
         ]
       }
     }
-  ]
+  ],
+  "check": "What does the certificate prove?"
 }

@@ -12,8 +12,17 @@
       "visual": {
         "kind": "concept",
         "title": "Start with a class",
-        "nodes": [{"id": "animal", "label": "Animal", "detail": "Name · Age · Speak()", "color": "blue"}],
-        "focus": ["animal"],
+        "nodes": [
+          {
+            "id": "animal",
+            "label": "Animal",
+            "detail": "Name \u00b7 Age \u00b7 Speak()",
+            "color": "blue"
+          }
+        ],
+        "focus": [
+          "animal"
+        ],
         "caption": "state + behavior in one type"
       }
     },
@@ -25,11 +34,27 @@
         "kind": "flow",
         "title": "Reuse through derivation",
         "nodes": [
-          {"id": "animal", "label": "Animal", "detail": "Name · Age · Speak()"},
-          {"id": "dog", "label": "Dog : Animal", "detail": "adds Bark()"}
+          {
+            "id": "animal",
+            "label": "Animal",
+            "detail": "Name \u00b7 Age \u00b7 Speak()"
+          },
+          {
+            "id": "dog",
+            "label": "Dog : Animal",
+            "detail": "adds Bark()"
+          }
         ],
-        "edges": [{"from": "animal", "to": "dog", "label": "inherits"}],
-        "focus": ["dog"],
+        "edges": [
+          {
+            "from": "animal",
+            "to": "dog",
+            "label": "inherits"
+          }
+        ],
+        "focus": [
+          "dog"
+        ],
         "caption": "the derived type adds to the base"
       }
     },
@@ -40,8 +65,20 @@
       "visual": {
         "kind": "compare",
         "title": "What is-a actually means",
-        "left": {"title": "Animal", "points": ["a general type", "shared behavior"]},
-        "right": {"title": "Dog", "points": ["a more specific type", "adds Bark()"]}
+        "left": {
+          "title": "Animal",
+          "points": [
+            "a general type",
+            "shared behavior"
+          ]
+        },
+        "right": {
+          "title": "Dog",
+          "points": [
+            "a more specific type",
+            "adds Bark()"
+          ]
+        }
       }
     },
     {
@@ -53,7 +90,10 @@
         "title": "virtual and override",
         "language": "cs",
         "file": "animals.cs",
-        "highlight": [3, 10],
+        "highlight": [
+          3,
+          10
+        ],
         "code": "class Animal\n{\n    public virtual void Speak() =>\n        Console.WriteLine(\"...\");\n}\n\nclass Dog : Animal\n{\n    public override void Speak() =>\n        Console.WriteLine(\"Woof\");\n}",
         "caption": "same call, different behavior"
       }
@@ -67,7 +107,9 @@
         "title": "reuse the base body",
         "language": "cs",
         "file": "animals.cs",
-        "highlight": [3],
+        "highlight": [
+          3
+        ],
         "code": "public override void Speak()\n{\n    base.Speak();\n    Console.WriteLine(\"Woof\");\n}",
         "caption": "run the base, then specialize"
       }
@@ -81,7 +123,9 @@
         "title": "abstract members",
         "language": "cs",
         "file": "shapes.cs",
-        "highlight": [3],
+        "highlight": [
+          3
+        ],
         "code": "abstract class Shape\n{\n    public abstract double Area();\n}\n\nclass Circle : Shape\n{\n    public override double Area() =>\n        Math.PI * r * r;\n}",
         "caption": "the base defines the contract, the derived class supplies the body"
       }
@@ -94,15 +138,37 @@
         "kind": "flow",
         "title": "polymorphism",
         "nodes": [
-          {"id": "ref", "label": "Animal a", "detail": "compile-time type"},
-          {"id": "obj", "label": "new Dog()", "detail": "runtime object"},
-          {"id": "call", "label": "a.Speak()", "detail": "prints Woof"}
+          {
+            "id": "ref",
+            "label": "Animal a",
+            "detail": "compile-time type"
+          },
+          {
+            "id": "obj",
+            "label": "new Dog()",
+            "detail": "runtime object"
+          },
+          {
+            "id": "call",
+            "label": "a.Speak()",
+            "detail": "prints Woof"
+          }
         ],
         "edges": [
-          {"from": "ref", "to": "obj", "label": "points to"},
-          {"from": "obj", "to": "call", "label": "dispatches to"}
+          {
+            "from": "ref",
+            "to": "obj",
+            "label": "points to"
+          },
+          {
+            "from": "obj",
+            "to": "call",
+            "label": "dispatches to"
+          }
         ],
-        "focus": ["call"],
+        "focus": [
+          "call"
+        ],
         "caption": "the object decides which override runs"
       }
     },
@@ -122,5 +188,15 @@
         ]
       }
     }
-  ]
+  ],
+  "audience": "a developer learning C#",
+  "prerequisites": [
+    "classes",
+    "methods"
+  ],
+  "misconceptions": [
+    "a derived class copies its base",
+    "override and overload are the same"
+  ],
+  "check": "Which direction does the is-a relationship point?"
 }

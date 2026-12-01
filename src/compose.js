@@ -4,7 +4,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
-const KINDS = new Set(['concept', 'flow', 'compare', 'code', 'bars', 'math', 'takeaways']);
+const KINDS = new Set(['concept', 'flow', 'compare', 'code', 'bars', 'math', 'takeaways', 'check']);
 const COLORS = new Set(['blue', 'green', 'yellow', 'pink', 'purple', 'accent', 'muted', 'ink']);
 
 function slug(value) {
@@ -143,12 +143,35 @@ function mathScene(beat, focusAt) {
   return code;
 }
 
+function checkScene(beat, focusAt) {
+  const visual = beat.visual;
+  let code = `    const {top, h} = s.safe;\n`;
+  code += `    s.text(${js(visual.title ?? 'Check yourself')}, { x: s.cx, y: top + 80, size: 36, color: 'muted', align: 'center', at: -1 });\n`;
+  code += `    s.text(${js(visual.question ?? beat.narration)}, { x: s.cx, y: top + h * 0.4, size: 48, align: 'center', at: 0 });\n`;
+  code += `    s.box(${js(visual.answer ?? '')}, { x: s.cx, y: top + h * 0.7, w: Math.min(900, s.safe.w * 0.62), h: 150, size: 38, color: 'green', at: ${js(focusAt)}, enter: 'pop' });\n`;
+  return code;
+}
+
 function takeawaysScene(beat, focusAt) {
   const visual = beat.visual;
   let code = `    s.text(${js(visual.title ?? beat.claim)}, { x: s.cx, y: s.safe.top + 60, size: 50, align: 'center', at: -1 });\n`;
   code += `    s.list(${js(visual.items ?? [])}, { x: s.safe.left + s.safe.w * 0.12, y: s.safe.top + s.safe.h * 0.28, size: 38, width: s.safe.w * 0.76, bullet: 'check', bulletColor: 'green', stagger: 0.25, at: 0.4 });\n`;
   if (visual.caption) code += `    s.note(${js(visual.caption)}, { x: s.cx, y: s.safe.top + s.safe.h * 0.82, size: 28, at: ${js(focusAt)} });\n`;
   return code;
+}
+
+export function lintSpec(spec) {
+  const warnings = [];
+  if (!spec.audience) warnings.push('missing audience');
+  if (!spec.prerequisites?.length) warnings.push('missing prerequisites');
+  if (!spec.misconceptions?.length) warnings.push('missing misconceptions');
+  if (!spec.check) warnings.push('missing check question');
+  (spec.beats ?? []).forEach((beat, index) => {
+    if (beat.visual?.kind === 'flow' && !beat.visual.edges?.length) {
+      warnings.push(`beat ${beat.id ?? index}: flow has no edges`);
+    }
+  });
+  return warnings;
 }
 
 export function compose(spec) {
@@ -176,6 +199,7 @@ export function compose(spec) {
     else if (visual.kind === 'bars') body += barsScene(beat, focusAt);
     else if (visual.kind === 'math') body += mathScene(beat, focusAt);
     else if (visual.kind === 'takeaways') body += takeawaysScene(beat, focusAt);
+    else if (visual.kind === 'check') body += checkScene(beat, focusAt);
     body += `  },`;
     scenes.push(body);
     const currentIds = visual.visible ?? (visual.nodes ?? []).map(node => node.id ?? node);
