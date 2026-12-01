@@ -1,3 +1,5 @@
+> **Live-preview fork:** this branch keeps explainroo's deterministic canvas engine and makes the browser player the primary product. Run `node bin/explainroo.js live videos/<name>` for motion capture with no MP4, or `node bin/explainroo.js export videos/<name>` for a static web player. See [LIVE.md](LIVE.md).
+
 <p align="center">
   <a href="https://www.explainroo.com">
     <picture>

@@ -45,6 +45,12 @@ export const COMMAND_HELP = {
     options: [['--port <n>', 'the port, 4400 by default'], SIZE, WATERMARK, LANG],
     example: 'preview videos/how-dns-works',
   },
+  live: {
+    usage: 'live [project] [options]',
+    about: 'The live-only workflow: opens the canvas engine and audio clock in your browser, with no MP4 render. Same engine as preview; use export for a shareable web player.',
+    options: [['--port <n>', 'the port, 4400 by default'], SIZE, WATERMARK, LANG],
+    example: 'live videos/how-dns-works',
+  },
   still: {
     usage: 'still [project] [time…] [options], or still <video.mp4> [seconds…]',
     about: 'Writes PNG stills of moments of the video. A time is seconds ("12.5"), a scene ("intro") or a moment in a scene ("intro@2.4", "intro@end"). Without times it takes the end of every scene. With a video file in place of the project, it takes times in seconds and writes the stills to <name>.stills/ next to the video, and without times the start, the middle and the end.',

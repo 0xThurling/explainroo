@@ -65,6 +65,7 @@ Make a video
                         prints how long the video will be about from the script, and makes nothing
   words [project] [scenes]  each spoken word of the scenes named, or of all, with its start time, for choosing cues
   preview [project]     live preview in your browser, reloads on save (--port, --size, --no-watermark)
+  live [project]        live-only workflow: same engine as preview, no MP4 render
   still [project] [t…]  PNG stills: "12.5", "scene", "scene@2.4" (default: end of every scene; --size,
                         --no-watermark, --transparent). still <video.mp4> 3 12.5 takes any video file,
                         with times in seconds, and writes <name>.stills/
@@ -366,6 +367,7 @@ export async function main(argv) {
         return 0;
       }
       case 'preview': return await preview(pos[0], flags, log);
+      case 'live': return await preview(pos[0], flags, log);
       case 'still': {
         if (videoArg(pos[0])) {
           frameFlags('still', flags, []);
